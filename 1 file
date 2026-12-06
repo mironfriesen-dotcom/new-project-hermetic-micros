@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steampunk Strategy (Prototype)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Special+Elite&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0d0a08;
+    color: #d4c4a8;
+    font-family: 'Special Elite', 'Cinzel', serif;
+    overflow: hidden;
+    height: 100vh;
+    user-select: none;
+  }
+
+  /* ========== MAIN MENU ========== */
+  #menu {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 30% 20%, #2a1a0a 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, #1a0a08 0%, transparent 40%),
+      linear-gradient(180deg, #0d0a08 0%, #1a120c 50%, #0d0a08 100%);
+    z-index: 100;
+  }
+
+  #menu::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b8860b' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.6;
+    pointer-events: none;
+  }
+
+  .menu-title {
+    font-family: 'Cinzel', serif;
+    font-size: 3.2rem;
+    font-weight: 700;
+    color: #c9a227;
+    text-shadow:
+      0 0 20px rgba(201, 162, 39, 0.4),
+      0 4px 8px #000,
+      2px 2px 0 #3a2a10;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.3rem;
+    position: relative;
+  }
+
+  .menu-subtitle {
+    font-size: 0.95rem;
+    color: #8a7a5a;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 3.5rem;
+  }
+
+  .menu-btn {
+    width: 280px;
+    padding: 16px 24px;
+    margin: 10px 0;
+    background: linear-gradient(180deg, #2a2218 0%, #1a140e 100%);
+    border: 2px solid #6b5420;
+    color: #d4c4a8;
+    font-family: 'Cinzel', serif;
+    font-size: 1.15rem;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.2s;
+    box-shadow:
+      inset 0 1px 0 rgba(201, 162, 39, 0.15),
+      0 4px 12px rgba(0,0,0,0.6);
+  }
+
+  .menu-btn:hover {
+    background: linear-gradient(180deg, #3a2e1c 0%, #241c12 100%);
+    border-color: #c9a227;
+    color: #f0e0b0;
+    box-shadow:
+      inset 0 1px 0 rgba(201, 162, 39, 0.3),
+      0 0 20px rgba(201, 162, 39, 0.2),
+      0 4px 12px rgba(0,0,0,0.6);
+  }
+
+  .menu-btn:active {
+    transform: translateY(1px);
+  }
+
+  .menu-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    border-color: #3a3020;
+  }
+
+  .menu-btn:disabled:hover {
+    background: linear-gradient(180deg, #2a2218 0%, #1a140e 100%);
+    border-color: #3a3020;
+    color: #d4c4a8;
+    box-shadow: inset 0 1px 0 rgba(201, 162, 39, 0.15), 0 4px 12px rgba(0,0,0,0.6);
+  }
+
+  .gear-deco {
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border: 3px solid #4a3a20;
+    border-radius: 50%;
+    opacity: 0.25;
+  }
+  .gear-deco::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border: 2px solid #6b5420;
+    border-radius: 50%;
+  }
+
+  /* ========== GAME UI ========== */
+  #game {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: #0a0806;
+  }
+
+  #top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 52px;
+    background: linear-gradient(180deg, #1a140e 0%, #120e0a 100%);
+    border-bottom: 2px solid #3a2e1c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 50;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+  }
+
+  .turn-info {
+    font-size: 0.95rem;
+    color: #a09070;
+    letter-spacing: 0.08em;
+  }
+
+  .turn-info span {
+    color: #c9a227;
+    font-weight: 700;
+  }
+
+  #resources {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .res-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.95rem;
+    color: #d4c4a8;
+  }
+
+  .res-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    box-shadow: inset 0 0 4px rgba(0,0,0,0.5);
+  }
+
+  .res-icon.coins { background: #3a2e10; color: #e8c84a; border: 1px solid #6b5420; }
+  .res-icon.food  { background: #1a2a10; color: #7aba4a; border: 1px solid #3a5a20; }
+  .res-icon.metal { background: #2a2a2e; color: #a0a8b0; border: 1px solid #4a4a50; }
+  .res-icon.oil   { background: #1a1010; color: #6a3a2a; border: 1px solid #3a2018; }
+
+  #map-container {
+    position: absolute;
+    top: 52px;
+    left: 0;
+    right: 0;
+    bottom: 70px;
+    overflow: auto;
+    background: #080604;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 12px;
+  }
+
+  #map {
+    display: grid;
+    gap: 1px;
+    background: #1a120c;
+    border: 3px solid #3a2e1c;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+  }
+
+  .cell {
+    width: 38px;
+    height: 38px;
+    position: relative;
+    cursor: pointer;
+    transition: filter 0.1s;
+  }
+
+  .cell:hover {
+    filter: brightness(1.25);
+    outline: 1px solid rgba(201, 162, 39, 0.5);
+    z-index: 2;
+  }
+
+  .cell.selected {
+    outline: 2px solid #c9a227;
+    z-index: 3;
+    filter: brightness(1.15);
+  }
+
+  .cell.movable {
+    outline: 2px solid #4a8a4a;
+    z-index: 3;
+  }
+
+  .cell.foundable {
+    outline: 2px solid #8a4a8a;
+    z-index: 3;
+  }
+
+  /* Biomes */
+  .cell.sea     { background: #4a0e12; }
+  .cell.swamp   { background: #1a2a18; }
+  .cell.desert  { background: #6b5a30; }
+  .cell.mountain{ background: #3a3a42; }
+  .cell.steppe  { background: #5a4a28; }
+  .cell.forest  { background: #1a2e18; }
+
+  .cell.sea::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(80,20,25,0.4) 100%);
+  }
+  .cell.mountain::before {
+    content: '▲';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: rgba(180,180,190,0.35);
+    pointer-events: none;
+  }
+  .cell.forest::before {
+    content: '♣';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: rgba(60,100,50,0.4);
+    pointer-events: none;
+  }
+  .cell.swamp::before {
+    content: '~';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: rgba(40,80,40,0.35);
+    pointer-events: none;
+  }
+
+  /* City */
+  .city {
+    position: absolute;
+    inset: 3px;
+    background: linear-gradient(180deg, #4a3a20 0%, #2a1e10 100%);
+    border: 2px solid #8a6a30;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    box-shadow: 0 0 8px rgba(201, 162, 39, 0.3);
+  }
+  .city::before {
+    content: '⚙';
+    font-size: 16px;
+    color: #c9a227;
+    text-shadow: 0 0 6px rgba(201,162,39,0.6);
+  }
+  .city.capital::after {
+    content: '★';
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    font-size: 11px;
+    color: #e8c84a;
+  }
+
+  /* Unit squad */
+  .squad {
+    position: absolute;
+    inset: 2px;
+    z-index: 6;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: 1px;
+    pointer-events: none;
+  }
+  .unit {
+    width: 8px;
+    height: 8px;
+    background: #5a4a28;
+    border: 1px solid #8a7a50;
+    border-radius: 1px;
+    position: relative;
+  }
+  .unit::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 2px;
+    width: 2px;
+    height: 5px;
+    background: #3a3020;
+  }
+  .hp-bar {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.75);
+    color: #a0d070;
+    font-size: 9px;
+    padding: 0 3px;
+    border-radius: 2px;
+    white-space: nowrap;
+    z-index: 10;
+    pointer-events: none;
+    font-family: monospace;
+    letter-spacing: -0.5px;
+  }
+
+  /* Bottom bar */
+  #bottom-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: linear-gradient(0deg, #1a140e 0%, #120e0a 100%);
+    border-top: 2px solid #3a2e1c;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    z-index: 50;
+  }
+
+  .action-btns {
+    display: flex;
+    gap: 10px;
+  }
+
+  .action-btn {
+    padding: 10px 18px;
+    background: linear-gradient(180deg, #2a2218 0%, #1a140e 100%);
+    border: 1px solid #5a4a28;
+    color: #c9b898;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .action-btn:hover:not(:disabled) {
+    border-color: #c9a227;
+    color: #f0e0b0;
+    background: linear-gradient(180deg, #3a2e1c 0%, #241c12 100%);
+  }
+  .action-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+  .action-btn.primary {
+    border-color: #6b5420;
+    color: #e8c84a;
+  }
+  .action-btn.danger {
+    border-color: #5a2020;
+    color: #c07070;
+  }
+
+  #info-panel {
+    font-size: 0.85rem;
+    color: #8a7a5a;
+    max-width: 420px;
+    text-align: right;
+    line-height: 1.35;
+  }
+  #info-panel strong {
+    color: #c9a227;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+  }
+  .modal {
+    background: linear-gradient(180deg, #1e1810 0%, #14100a 100%);
+    border: 2px solid #6b5420;
+    padding: 28px 36px;
+    max-width: 380px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(0,0,0,0.8);
+  }
+  .modal h3 {
+    font-family: 'Cinzel', serif;
+    color: #c9a227;
+    margin-bottom: 14px;
+    letter-spacing: 0.1em;
+  }
+  .modal p {
+    color: #a09070;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .modal-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  /* Legend */
+  #legend {
+    position: absolute;
+    bottom: 80px;
+    left: 12px;
+    background: rgba(18,14,10,0.9);
+    border: 1px solid #3a2e1c;
+    padding: 8px 12px;
+    font-size: 0.7rem;
+    color: #7a6a50;
+    z-index: 40;
+    line-height: 1.6;
+  }
+  .leg-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .leg-color {
+    width: 12px;
+    height: 12px;
+    border: 1px solid #000;
+  }
+</style>
+</head>
+<body>
+
+<!-- MAIN MENU -->
+<div id="menu">
+  <div class="gear-deco" style="top:8%; left:12%; transform:rotate(15deg);"></div>
+  <div class="gear-deco" style="bottom:12%; right:15%; transform:rotate(-25deg); width:110px;height:110px;"></div>
+  <div class="gear-deco" style="top:20%; right:8%; transform:rotate(40deg); width:50px;height:50px;"></div>
+
+  <div class="menu-title">STEAMFORGED</div>
+  <div class="menu-subtitle">Darklands Prototype</div>
+
+  <button class="menu-btn" id="btn-new">Создать новую игру</button>
+  <button class="menu-btn" id="btn-continue" disabled>Продолжить</button>
+</div>
+
+<!-- GAME -->
+<div id="game">
+  <div id="top-bar">
+    <div class="turn-info">Ход <span id="turn-num">1</span></div>
+    <div id="resources">
+      <div class="res-item"><div class="res-icon coins">₡</div><span id="res-coins">1000</span></div>
+      <div class="res-item"><div class="res-icon food">🍖</div><span id="res-food">30</span></div>
+      <div class="res-item"><div class="res-icon metal">⚙</div><span id="res-metal">0</span></div>
+      <div class="res-item"><div class="res-icon oil">🛢</div><span id="res-oil">0</span></div>
+    </div>
+  </div>
+
+  <div id="map-container">
+    <div id="map"></div>
+  </div>
+
+  <div id="legend">
+    <div class="leg-item"><div class="leg-color" style="background:#4a0e12"></div> Море (бордовое)</div>
+    <div class="leg-item"><div class="leg-color" style="background:#1a2a18"></div> Болото</div>
+    <div class="leg-item"><div class="leg-color" style="background:#6b5a30"></div> Пустыня</div>
+    <div class="leg-item"><div class="leg-color" style="background:#3a3a42"></div> Горы</div>
+    <div class="leg-item"><div class="leg-color" style="background:#5a4a28"></div> Степь</div>
+    <div class="leg-item"><div class="leg-color" style="background:#1a2e18"></div> Лес</div>
+  </div>
+
+  <div id="bottom-bar">
+    <div class="action-btns">
+      <button class="action-btn primary" id="btn-recruit" disabled>Нанять крестьян (200₡)</button>
+      <button class="action-btn" id="btn-found" disabled>Основать город (50🍖 + 350₡)</button>
+      <button class="action-btn danger" id="btn-endturn">Закончить ход</button>
+      <button class="action-btn" id="btn-menu">В меню</button>
+    </div>
+    <div id="info-panel">Выберите клетку или отряд</div>
+  </div>
+</div>
+
+<!-- Simple confirm modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Подтверждение</h3>
+    <p id="modal-text"></p>
+    <div class="modal-btns">
+      <button class="action-btn primary" id="modal-yes">Да</button>
+      <button class="action-btn" id="modal-no">Нет</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===================== CONFIG =====================
+const MAP_W = 16;
+const MAP_H = 16;
+const CELL_SIZE = 38;
+
+const BIOMES = ['sea', 'swamp', 'desert', 'mountain', 'steppe', 'forest'];
+const LAND_BIOMES = ['swamp', 'desert', 'mountain', 'steppe', 'forest'];
+
+const UNIT_COST = 200;
+const CITY_COST_FOOD = 50;
+const CITY_COST_COINS = 350;
+const FOOD_PER_CITY = 5;
+const SQUAD_SIZE = 10;
+const UNIT_MAX_HP = 10;
+
+// ===================== STATE =====================
+let state = null;
+let selected = null; // {type: 'cell'|'squad', x, y, squadId?}
+let mode = 'select'; // select | move | found
+
+// ===================== UTIL =====================
+function rand(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function chance(p) { return Math.random() < p; }
+
+function idx(x, y) { return y * MAP_W + x; }
+function inBounds(x, y) { return x >= 0 && x < MAP_W && y >= 0 && y < MAP_H; }
+
+function neighbors4(x, y) {
+  return [[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(([nx,ny]) => inBounds(nx,ny));
+}
+
+// ===================== MAP GENERATION =====================
+function generateMap() {
+  const tiles = new Array(MAP_W * MAP_H).fill(null);
+
+  // 1. Create large water bodies (seed + flood expand)
+  const waterSeeds = rand(3, 5);
+  const waterSet = new Set();
+  for (let i = 0; i < waterSeeds; i++) {
+    const sx = rand(0, MAP_W - 1);
+    const sy = rand(0, MAP_H - 1);
+    // expand into blob
+    const queue = [[sx, sy]];
+    const size = rand(12, 28);
+    let count = 0;
+    while (queue.length && count < size) {
+      const [cx, cy] = queue.shift();
+      const k = idx(cx, cy);
+      if (waterSet.has(k)) continue;
+      waterSet.add(k);
+      count++;
+      neighbors4(cx, cy).forEach(([nx,ny]) => {
+        if (!waterSet.has(idx(nx,ny)) && chance(0.65)) queue.push([nx,ny]);
+      });
+    }
+  }
+  // ensure no single water cells later
+  waterSet.forEach(k => { tiles[k] = 'sea'; });
+
+  // 2. Land biomes with clustering (except swamp & mountain which stay scattered)
+  const landCells = [];
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (tiles[idx(x,y)] !== 'sea') landCells.push([x,y]);
+    }
+  }
+
+  // Assign base with noise-like clusters for steppe, desert, forest
+  const clusterBiomes = ['steppe', 'desert', 'forest'];
+  // seed points
+  const seeds = [];
+  for (let i = 0; i < 9; i++) {
+    const cell = landCells[rand(0, landCells.length - 1)];
+    seeds.push({ x: cell[0], y: cell[1], biome: clusterBiomes[i % 3] });
+  }
+
+  landCells.forEach(([x,y]) => {
+    // nearest seed
+    let best = seeds[0], bestD = 999;
+    seeds.forEach(s => {
+      const d = Math.abs(s.x - x) + Math.abs(s.y - y) + rand(0, 3);
+      if (d < bestD) { bestD = d; best = s; }
+    });
+    tiles[idx(x,y)] = best.biome;
+  });
+
+  // 3. Scatter swamps and mountains (frequent singles, small groups ok but not big biomes)
+  landCells.forEach(([x,y]) => {
+    if (chance(0.11)) tiles[idx(x,y)] = 'swamp';
+    else if (chance(0.10)) tiles[idx(x,y)] = 'mountain';
+  });
+
+  // 4. Occasional single foreign cells inside clusters
+  landCells.forEach(([x,y]) => {
+    if (chance(0.07)) {
+      const other = LAND_BIOMES[rand(0, LAND_BIOMES.length - 1)];
+      tiles[idx(x,y)] = other;
+    }
+  });
+
+  // 5. Clean single water cells (re-assign if isolated)
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      if (tiles[idx(x,y)] === 'sea') {
+        const neigh = neighbors4(x,y);
+        const waterN = neigh.filter(([nx,ny]) => tiles[idx(nx,ny)] === 'sea').length;
+        if (waterN === 0) {
+          // isolated water → turn to land
+          tiles[idx(x,y)] = clusterBiomes[rand(0,2)];
+        }
+      }
+    }
+  }
+
+  return tiles;
+}
+
+function findStartPos(tiles) {
+  // Prefer steppe or forest near center, not mountain/swamp/sea
+  const cx = Math.floor(MAP_W / 2);
+  const cy = Math.floor(MAP_H / 2);
+  let best = null, bestScore = -999;
+  for (let y = 2; y < MAP_H - 2; y++) {
+    for (let x = 2; x < MAP_W - 2; x++) {
+      const b = tiles[idx(x,y)];
+      if (b === 'sea' || b === 'mountain') continue;
+      const dist = Math.abs(x - cx) + Math.abs(y - cy);
+      let score = 30 - dist;
+      if (b === 'steppe' || b === 'forest') score += 8;
+      if (b === 'desert') score += 3;
+      if (b === 'swamp') score -= 5;
+      if (score > bestScore) {
+        bestScore = score;
+        best = {x, y};
+      }
+    }
+  }
+  return best || {x: cx, y: cy};
+}
+
+// ===================== GAME STATE =====================
+function createNewGame() {
+  const tiles = generateMap();
+  const start = findStartPos(tiles);
+
+  const cities = [{
+    id: 0,
+    x: start.x,
+    y: start.y,
+    isCapital: true
+  }];
+
+  // Starting squad of peasants on capital
+  const squads = [{
+    id: 0,
+    x: start.x,
+    y: start.y,
+    units: Array.from({length: SQUAD_SIZE}, () => ({ hp: UNIT_MAX_HP })),
+    moved: false
+  }];
+
+  state = {
+    tiles,
+    cities,
+    squads,
+    nextCityId: 1,
+    nextSquadId: 1,
+    resources: { coins: 1000, food: 30, metal: 0, oil: 0 },
+    turn: 1
+  };
+  selected = null;
+  mode = 'select';
+  saveGame();
+}
+
+function saveGame() {
+  localStorage.setItem('steamforged_save', JSON.stringify(state));
+}
+
+function loadGame() {
+  const raw = localStorage.getItem('steamforged_save');
+  if (!raw) return false;
+  try {
+    state = JSON.parse(raw);
+    selected = null;
+    mode = 'select';
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function hasSave() {
+  return !!localStorage.getItem('steamforged_save');
+}
+
+// ===================== RENDER =====================
+function renderMap() {
+  const mapEl = document.getElementById('map');
+  mapEl.style.gridTemplateColumns = `repeat(${MAP_W}, ${CELL_SIZE}px)`;
+  mapEl.innerHTML = '';
+
+  for (let y = 0; y < MAP_H; y++) {
+    for (let x = 0; x < MAP_W; x++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell ' + state.tiles[idx(x,y)];
+      cell.dataset.x = x;
+      cell.dataset.y = y;
+
+      // City
+      const city = state.cities.find(c => c.x === x && c.y === y);
+      if (city) {
+        const cityEl = document.createElement('div');
+        cityEl.className = 'city' + (city.isCapital ? ' capital' : '');
+        cell.appendChild(cityEl);
+      }
+
+      // Squad
+      const squad = state.squads.find(s => s.x === x && s.y === y);
+      if (squad) {
+        const squadEl = document.createElement('div');
+        squadEl.className = 'squad';
+        // show up to 10 little units
+        const count = Math.min(squad.units.length, 10);
+        for (let i = 0; i < count; i++) {
+          const u = document.createElement('div');
+          u.className = 'unit';
+          squadEl.appendChild(u);
+        }
+        // HP summary
+        const totalHp = squad.units.reduce((s, u) => s + u.hp, 0);
+        const maxHp = squad.units.length * UNIT_MAX_HP;
+        const hpEl = document.createElement('div');
+        hpEl.className = 'hp-bar';
+        hpEl.textContent = `${totalHp}/${maxHp}`;
+        cell.appendChild(hpEl);
+        cell.appendChild(squadEl);
+      }
+
+      // selection highlight
+      if (selected && selected.x === x && selected.y === y) {
+        cell.classList.add('selected');
+      }
+      if (mode === 'move' && selected && selected.type === 'squad') {
+        const dx = Math.abs(x - selected.x);
+        const dy = Math.abs(y - selected.y);
+        if ((dx + dy === 1) && isLand(x,y) && !hasSquad(x,y) && !hasCity(x,y) || (dx+dy===0)) {
+          // can move to adjacent empty land (or stay)
+          if (dx + dy === 1) cell.classList.add('movable');
+        }
+      }
+      if (mode === 'found' && selected && selected.type === 'squad') {
+        if (selected.x === x && selected.y === y && canFoundHere(x,y)) {
+          cell.classList.add('foundable');
+        }
+      }
+
+      cell.addEventListener('click', () => onCellClick(x, y));
+      mapEl.appendChild(cell);
+    }
+  }
+}
+
+function isLand(x, y) {
+  return state.tiles[idx(x,y)] !== 'sea';
+}
+function hasCity(x, y) {
+  return state.cities.some(c => c.x === x && c.y === y);
+}
+function hasSquad(x, y) {
+  return state.squads.some(s => s.x === x && s.y === y);
+}
+function getSquad(x, y) {
+  return state.squads.find(s => s.x === x && s.y === y);
+}
+function getCity(x, y) {
+  return state.cities.find(c => c.x === x && c.y === y);
+}
+function canFoundHere(x, y) {
+  return isLand(x,y) && !hasCity(x,y);
+}
+
+function updateUI() {
+  document.getElementById('turn-num').textContent = state.turn;
+  document.getElementById('res-coins').textContent = state.resources.coins;
+  document.getElementById('res-food').textContent = state.resources.food;
+  document.getElementById('res-metal').textContent = state.resources.metal;
+  document.getElementById('res-oil').textContent = state.resources.oil;
+
+  const recruitBtn = document.getElementById('btn-recruit');
+  const foundBtn = document.getElementById('btn-found');
+
+  // Recruit possible if selected a city (or squad on city) and have money
+  let canRecruit = false;
+  if (selected) {
+    const city = getCity(selected.x, selected.y);
+    if (city && state.resources.coins >= UNIT_COST) {
+      // check if squad already on city — if yes, can't stack more for simplicity
+      if (!hasSquad(selected.x, selected.y) || (selected.type === 'squad')) {
+        canRecruit = true;
+      }
+    }
+  }
+  // actually allow recruit from city even if empty
+  if (selected && getCity(selected.x, selected.y) && state.resources.coins >= UNIT_COST) {
+    canRecruit = true;
+  }
+  recruitBtn.disabled = !canRecruit;
+
+  // Found city: selected squad, on land without city, have resources, not moved? (allow after move or not — allow)
+  let canFound = false;
+  if (selected && selected.type === 'squad') {
+    const sq = state.squads.find(s => s.id === selected.squadId);
+    if (sq && canFoundHere(sq.x, sq.y) &&
+        state.resources.food >= CITY_COST_FOOD &&
+        state.resources.coins >= CITY_COST_COINS) {
+      canFound = true;
+    }
+  }
+  foundBtn.disabled = !canFound;
+
+  // Info text
+  const info = document.getElementById('info-panel');
+  if (!selected) {
+    info.innerHTML = 'Выберите клетку или отряд';
+  } else if (selected.type === 'cell') {
+    const biome = state.tiles[idx(selected.x, selected.y)];
+    const names = {sea:'Море', swamp:'Болото', desert:'Пустыня', mountain:'Горы', steppe:'Степь', forest:'Лес'};
+    let txt = `<strong>${names[biome] || biome}</strong> [${selected.x},${selected.y}]`;
+    const city = getCity(selected.x, selected.y);
+    if (city) txt += city.isCapital ? ' · Столица' : ' · Город';
+    info.innerHTML = txt;
+  } else if (selected.type === 'squad') {
+    const sq = state.squads.find(s => s.id === selected.squadId);
+    if (sq) {
+      const hp = sq.units.reduce((s,u)=>s+u.hp,0);
+      info.innerHTML = `Отряд крестьян (${sq.units.length} чел.) · HP ${hp} · ${sq.moved ? 'уже ходил' : 'может ходить'}`;
+    }
+  }
+}
+
+function fullRender() {
+  renderMap();
+  updateUI();
+}
+
+// ===================== ACTIONS =====================
+function onCellClick(x, y) {
+  if (mode === 'move' && selected && selected.type === 'squad') {
+    const sq = state.squads.find(s => s.id === selected.squadId);
+    if (!sq || sq.moved) { mode = 'select'; fullRender(); return; }
+    const dx = Math.abs(x - sq.x);
+    const dy = Math.abs(y - sq.y);
+    if (dx + dy === 1 && isLand(x,y) && !hasSquad(x,y)) {
+      // move
+      sq.x = x;
+      sq.y = y;
+      sq.moved = true;
+      selected = { type: 'squad', x, y, squadId: sq.id };
+      mode = 'select';
+      saveGame();
+      fullRender();
+      return;
+    }
+  }
+
+  // normal select
+  mode = 'select';
+  const squad = getSquad(x, y);
+  if (squad) {
+    selected = { type: 'squad', x, y, squadId: squad.id };
+  } else {
+    selected = { type: 'cell', x, y };
+  }
+  fullRender();
+}
+
+document.getElementById('btn-recruit').addEventListener('click', () => {
+  if (!selected) return;
+  const city = getCity(selected.x, selected.y);
+  if (!city || state.resources.coins < UNIT_COST) return;
+
+  // if already has squad on this cell — don't allow stacking for now
+  if (hasSquad(selected.x, selected.y)) {
+    setInfo('На клетке города уже стоит отряд');
+    return;
+  }
+
+  state.resources.coins -= UNIT_COST;
+  const newSquad = {
+    id: state.nextSquadId++,
+    x: city.x,
+    y: city.y,
+    units: Array.from({length: SQUAD_SIZE}, () => ({ hp: UNIT_MAX_HP })),
+    moved: true // just created, can't move same turn
+  };
+  state.squads.push(newSquad);
+  selected = { type: 'squad', x: city.x, y: city.y, squadId: newSquad.id };
+  saveGame();
+  fullRender();
+});
+
+document.getElementById('btn-found').addEventListener('click', () => {
+  if (!selected || selected.type !== 'squad') return;
+  const sq = state.squads.find(s => s.id === selected.squadId);
+  if (!sq) return;
+  if (!canFoundHere(sq.x, sq.y)) return;
+  if (state.resources.food < CITY_COST_FOOD || state.resources.coins < CITY_COST_COINS) return;
+
+  state.resources.food -= CITY_COST_FOOD;
+  state.resources.coins -= CITY_COST_COINS;
+
+  state.cities.push({
+    id: state.nextCityId++,
+    x: sq.x,
+    y: sq.y,
+    isCapital: false
+  });
+  // unit stays on the city
+  saveGame();
+  fullRender();
+});
+
+document.getElementById('btn-endturn').addEventListener('click', () => {
+  // Food consumption
+  const foodNeeded = state.cities.length * FOOD_PER_CITY;
+  state.resources.food -= foodNeeded;
+
+  // Reset moves
+  state.squads.forEach(s => s.moved = false);
+
+  state.turn++;
+  selected = null;
+  mode = 'select';
+
+  if (state.resources.food < 0) {
+    // soft warning, still allow play for now
+    setInfo(`⚠ Нехватка пищи! Города потребили ${foodNeeded}. Еда: ${state.resources.food}`);
+  }
+
+  saveGame();
+  fullRender();
+});
+
+function setInfo(txt) {
+  document.getElementById('info-panel').innerHTML = txt;
+}
+
+// ===================== MENU =====================
+function showMenu() {
+  document.getElementById('menu').style.display = 'flex';
+  document.getElementById('game').style.display = 'none';
+  document.getElementById('btn-continue').disabled = !hasSave();
+}
+
+function showGame() {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  fullRender();
+}
+
+document.getElementById('btn-new').addEventListener('click', () => {
+  createNewGame();
+  showGame();
+});
+
+document.getElementById('btn-continue').addEventListener('click', () => {
+  if (loadGame()) showGame();
+});
+
+document.getElementById('btn-menu').addEventListener('click', () => {
+  saveGame();
+  showMenu();
+});
+
+// init
+showMenu();
+</script>
+</body>
+</html>
