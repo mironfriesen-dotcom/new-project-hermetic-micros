@@ -2,1034 +2,566 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Steampunk Strategy (Prototype)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steamforged</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Special+Elite&display=swap');
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    background: #0d0a08;
-    color: #d4c4a8;
-    font-family: 'Special Elite', 'Cinzel', serif;
-    overflow: hidden;
-    height: 100vh;
-    user-select: none;
-  }
-
-  /* ========== MAIN MENU ========== */
-  #menu {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background:
-      radial-gradient(ellipse at 30% 20%, #2a1a0a 0%, transparent 50%),
-      radial-gradient(ellipse at 70% 80%, #1a0a08 0%, transparent 40%),
-      linear-gradient(180deg, #0d0a08 0%, #1a120c 50%, #0d0a08 100%);
-    z-index: 100;
-  }
-
-  #menu::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background:
-      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23b8860b' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-    opacity: 0.6;
-    pointer-events: none;
-  }
-
-  .menu-title {
-    font-family: 'Cinzel', serif;
-    font-size: 3.2rem;
-    font-weight: 700;
-    color: #c9a227;
-    text-shadow:
-      0 0 20px rgba(201, 162, 39, 0.4),
-      0 4px 8px #000,
-      2px 2px 0 #3a2a10;
-    letter-spacing: 0.15em;
-    margin-bottom: 0.3rem;
-    position: relative;
-  }
-
-  .menu-subtitle {
-    font-size: 0.95rem;
-    color: #8a7a5a;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    margin-bottom: 3.5rem;
-  }
-
-  .menu-btn {
-    width: 280px;
-    padding: 16px 24px;
-    margin: 10px 0;
-    background: linear-gradient(180deg, #2a2218 0%, #1a140e 100%);
-    border: 2px solid #6b5420;
-    color: #d4c4a8;
-    font-family: 'Cinzel', serif;
-    font-size: 1.15rem;
-    letter-spacing: 0.12em;
-    cursor: pointer;
-    position: relative;
-    transition: all 0.2s;
-    box-shadow:
-      inset 0 1px 0 rgba(201, 162, 39, 0.15),
-      0 4px 12px rgba(0,0,0,0.6);
-  }
-
-  .menu-btn:hover {
-    background: linear-gradient(180deg, #3a2e1c 0%, #241c12 100%);
-    border-color: #c9a227;
-    color: #f0e0b0;
-    box-shadow:
-      inset 0 1px 0 rgba(201, 162, 39, 0.3),
-      0 0 20px rgba(201, 162, 39, 0.2),
-      0 4px 12px rgba(0,0,0,0.6);
-  }
-
-  .menu-btn:active {
-    transform: translateY(1px);
-  }
-
-  .menu-btn:disabled {
-    opacity: 0.35;
-    cursor: not-allowed;
-    border-color: #3a3020;
-  }
-
-  .menu-btn:disabled:hover {
-    background: linear-gradient(180deg, #2a2218 0%, #1a140e 100%);
-    border-color: #3a3020;
-    color: #d4c4a8;
-    box-shadow: inset 0 1px 0 rgba(201, 162, 39, 0.15), 0 4px 12px rgba(0,0,0,0.6);
-  }
-
-  .gear-deco {
-    position: absolute;
-    width: 80px;
-    height: 80px;
-    border: 3px solid #4a3a20;
-    border-radius: 50%;
-    opacity: 0.25;
-  }
-  .gear-deco::before {
-    content: '';
-    position: absolute;
-    inset: 12px;
-    border: 2px solid #6b5420;
-    border-radius: 50%;
-  }
-
-  /* ========== GAME UI ========== */
-  #game {
-    display: none;
-    position: absolute;
-    inset: 0;
-    background: #0a0806;
-  }
-
-  #top-bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 52px;
-    background: linear-gradient(180deg, #1a140e 0%, #120e0a 100%);
-    border-bottom: 2px solid #3a2e1c;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 16px;
-    z-index: 50;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.5);
-  }
-
-  .turn-info {
-    font-size: 0.95rem;
-    color: #a09070;
-    letter-spacing: 0.08em;
-  }
-
-  .turn-info span {
-    color: #c9a227;
-    font-weight: 700;
-  }
-
-  #resources {
-    display: flex;
-    gap: 18px;
-    align-items: center;
-  }
-
-  .res-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.95rem;
-    color: #d4c4a8;
-  }
-
-  .res-icon {
-    width: 22px;
-    height: 22px;
-    border-radius: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    box-shadow: inset 0 0 4px rgba(0,0,0,0.5);
-  }
-
-  .res-icon.coins { background: #3a2e10; color: #e8c84a; border: 1px solid #6b5420; }
-  .res-icon.food  { background: #1a2a10; color: #7aba4a; border: 1px solid #3a5a20; }
-  .res-icon.metal { background: #2a2a2e; color: #a0a8b0; border: 1px solid #4a4a50; }
-  .res-icon.oil   { background: #1a1010; color: #6a3a2a; border: 1px solid #3a2018; }
-
-  #map-container {
-    position: absolute;
-    top: 52px;
-    left: 0;
-    right: 0;
-    bottom: 70px;
-    overflow: auto;
-    background: #080604;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    padding: 12px;
-  }
-
-  #map {
-    display: grid;
-    gap: 1px;
-    background: #1a120c;
-    border: 3px solid #3a2e1c;
-    box-shadow: 0 0 40px rgba(0,0,0,0.8);
-  }
-
-  .cell {
-    width: 38px;
-    height: 38px;
-    position: relative;
-    cursor: pointer;
-    transition: filter 0.1s;
-  }
-
-  .cell:hover {
-    filter: brightness(1.25);
-    outline: 1px solid rgba(201, 162, 39, 0.5);
-    z-index: 2;
-  }
-
-  .cell.selected {
-    outline: 2px solid #c9a227;
-    z-index: 3;
-    filter: brightness(1.15);
-  }
-
-  .cell.movable {
-    outline: 2px solid #4a8a4a;
-    z-index: 3;
-  }
-
-  .cell.foundable {
-    outline: 2px solid #8a4a8a;
-    z-index: 3;
-  }
-
-  /* Biomes */
-  .cell.sea     { background: #4a0e12; }
-  .cell.swamp   { background: #1a2a18; }
-  .cell.desert  { background: #6b5a30; }
-  .cell.mountain{ background: #3a3a42; }
-  .cell.steppe  { background: #5a4a28; }
-  .cell.forest  { background: #1a2e18; }
-
-  .cell.sea::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, transparent 40%, rgba(80,20,25,0.4) 100%);
-  }
-  .cell.mountain::before {
-    content: '▲';
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    color: rgba(180,180,190,0.35);
-    pointer-events: none;
-  }
-  .cell.forest::before {
-    content: '♣';
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    color: rgba(60,100,50,0.4);
-    pointer-events: none;
-  }
-  .cell.swamp::before {
-    content: '~';
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    color: rgba(40,80,40,0.35);
-    pointer-events: none;
-  }
-
-  /* City */
-  .city {
-    position: absolute;
-    inset: 3px;
-    background: linear-gradient(180deg, #4a3a20 0%, #2a1e10 100%);
-    border: 2px solid #8a6a30;
-    border-radius: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 5;
-    box-shadow: 0 0 8px rgba(201, 162, 39, 0.3);
-  }
-  .city::before {
-    content: '⚙';
-    font-size: 16px;
-    color: #c9a227;
-    text-shadow: 0 0 6px rgba(201,162,39,0.6);
-  }
-  .city.capital::after {
-    content: '★';
-    position: absolute;
-    top: -6px;
-    right: -4px;
-    font-size: 11px;
-    color: #e8c84a;
-  }
-
-  /* Unit squad */
-  .squad {
-    position: absolute;
-    inset: 2px;
-    z-index: 6;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: center;
-    justify-content: center;
-    gap: 1px;
-    pointer-events: none;
-  }
-  .unit {
-    width: 8px;
-    height: 8px;
-    background: #5a4a28;
-    border: 1px solid #8a7a50;
-    border-radius: 1px;
-    position: relative;
-  }
-  .unit::after {
-    content: '';
-    position: absolute;
-    top: -1px;
-    left: 2px;
-    width: 2px;
-    height: 5px;
-    background: #3a3020;
-  }
-  .hp-bar {
-    position: absolute;
-    top: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0,0,0,0.75);
-    color: #a0d070;
-    font-size: 9px;
-    padding: 0 3px;
-    border-radius: 2px;
-    white-space: nowrap;
-    z-index: 10;
-    pointer-events: none;
-    font-family: monospace;
-    letter-spacing: -0.5px;
-  }
-
-  /* Bottom bar */
-  #bottom-bar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 70px;
-    background: linear-gradient(0deg, #1a140e 0%, #120e0a 100%);
-    border-top: 2px solid #3a2e1c;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 16px;
-    z-index: 50;
-  }
-
-  .action-btns {
-    display: flex;
-    gap: 10px;
-  }
-
-  .action-btn {
-    padding: 10px 18px;
-    background: linear-gradient(180deg, #2a2218 0%, #1a140e 100%);
-    border: 1px solid #5a4a28;
-    color: #c9b898;
-    font-family: 'Cinzel', serif;
-    font-size: 0.85rem;
-    letter-spacing: 0.06em;
-    cursor: pointer;
-    transition: all 0.15s;
-  }
-  .action-btn:hover:not(:disabled) {
-    border-color: #c9a227;
-    color: #f0e0b0;
-    background: linear-gradient(180deg, #3a2e1c 0%, #241c12 100%);
-  }
-  .action-btn:disabled {
-    opacity: 0.3;
-    cursor: not-allowed;
-  }
-  .action-btn.primary {
-    border-color: #6b5420;
-    color: #e8c84a;
-  }
-  .action-btn.danger {
-    border-color: #5a2020;
-    color: #c07070;
-  }
-
-  #info-panel {
-    font-size: 0.85rem;
-    color: #8a7a5a;
-    max-width: 420px;
-    text-align: right;
-    line-height: 1.35;
-  }
-  #info-panel strong {
-    color: #c9a227;
-  }
-
-  /* Modal */
-  .modal-overlay {
-    position: absolute;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 200;
-  }
-  .modal {
-    background: linear-gradient(180deg, #1e1810 0%, #14100a 100%);
-    border: 2px solid #6b5420;
-    padding: 28px 36px;
-    max-width: 380px;
-    text-align: center;
-    box-shadow: 0 0 40px rgba(0,0,0,0.8);
-  }
-  .modal h3 {
-    font-family: 'Cinzel', serif;
-    color: #c9a227;
-    margin-bottom: 14px;
-    letter-spacing: 0.1em;
-  }
-  .modal p {
-    color: #a09070;
-    font-size: 0.95rem;
-    margin-bottom: 20px;
-    line-height: 1.5;
-  }
-  .modal-btns {
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-  }
-
-  /* Legend */
-  #legend {
-    position: absolute;
-    bottom: 80px;
-    left: 12px;
-    background: rgba(18,14,10,0.9);
-    border: 1px solid #3a2e1c;
-    padding: 8px 12px;
-    font-size: 0.7rem;
-    color: #7a6a50;
-    z-index: 40;
-    line-height: 1.6;
-  }
-  .leg-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .leg-color {
-    width: 12px;
-    height: 12px;
-    border: 1px solid #000;
-  }
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&display=swap');
+:root{color-scheme:dark;--gold:#c9a227;--ink:#d4c4a8}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#0d0a08;color:var(--ink);font-family:'Cinzel',Georgia,serif;overflow:hidden;user-select:none;position:relative}
+#menu,#fsel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;overflow:auto;padding:16px;background:radial-gradient(ellipse at 30% 20%,#2e1c0c,transparent 55%),radial-gradient(ellipse at 70% 85%,#2a0c0c,transparent 45%),#0d0a08}
+#fsel{display:none;z-index:110;background:rgba(10,7,5,.97)}
+#fsel h2{color:var(--gold);letter-spacing:.12em;margin-bottom:18px}
+.gear{position:absolute;border:10px dashed #3a2c16;border-radius:50%;opacity:.5;animation:spin 40s linear infinite}
+.gear::after{content:'';position:absolute;inset:14%;border:4px solid #4a3a1c;border-radius:50%}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-size:clamp(2rem,9vw,3.4rem);color:var(--gold);letter-spacing:.15em;text-shadow:0 0 22px rgba(201,162,39,.4),0 4px 8px #000;position:relative}
+.sub{color:#8a7a5a;letter-spacing:.3em;font-size:.85rem;text-transform:uppercase;margin:.3rem 0 3rem;position:relative}
+.mb{width:280px;padding:15px;margin:9px 0;background:linear-gradient(#2e251a,#17110b);border:2px solid #6b5420;color:var(--ink);font:inherit;font-size:1.1rem;letter-spacing:.12em;cursor:pointer;position:relative;box-shadow:0 4px 12px #000a}
+.mb:hover:not(:disabled){border-color:var(--gold);color:#f4e4b4;box-shadow:0 0 20px rgba(201,162,39,.25)}
+.mb:disabled{opacity:.35;cursor:not-allowed}
+.fcs{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;max-width:1000px}
+.fc{width:170px;padding:12px;border:2px solid #6b5420;background:linear-gradient(#241c12,#14100a);cursor:pointer;text-align:center}
+.fc:hover{border-color:var(--gold);box-shadow:0 0 18px rgba(201,162,39,.25)}
+.fc h3{margin:6px 0;font-size:1rem}.fc p{font-size:.72rem;color:#9a8a6a;line-height:1.35}
+#game{display:none;position:absolute;inset:0;flex-direction:column;background:#080604}
+#top{height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:linear-gradient(#1c150e,#120e0a);border-bottom:2px solid #3a2e1c}
+#top .t{color:#a09070;font-size:.9rem}#top b{color:var(--gold)}
+#res{display:flex;gap:14px}
+.r{display:flex;align-items:center;gap:5px;font-size:.9rem}
+.ri{width:22px;height:22px;display:grid;place-items:center;font-size:15px}
+#mc{flex:1;overflow:auto;padding:12px;display:flex}
+#wrap{position:relative;margin:auto;flex:none;border:3px solid #3a2e1c;box-shadow:0 0 40px #000;line-height:0}
+#cv{display:block;cursor:pointer}
+#pop{position:absolute;z-index:20;display:none;min-width:210px;max-width:250px;padding:8px;line-height:1.3;background:rgba(24,18,12,.96);border:2px solid #6b5420;box-shadow:0 6px 24px #000}
+#pop h4{font-size:.8rem;color:var(--gold);margin-bottom:4px;padding-right:18px}
+#pop .s{font-size:.72rem;color:#9a8a6a;margin-bottom:6px}
+#pop .x{position:absolute;top:2px;right:6px;background:none;border:0;color:#9a8a6a;cursor:pointer;font-size:1rem}
+#pop .b{display:block;width:100%;margin-top:4px;text-align:left}
+#bot{flex:none;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 14px;background:linear-gradient(0deg,#1c150e,#120e0a);border-top:2px solid #3a2e1c;flex-wrap:wrap}
+.b{padding:8px 12px;background:linear-gradient(#2e251a,#17110b);border:1px solid #5a4a28;color:#c9b898;font:inherit;font-size:.74rem;cursor:pointer}
+.b:hover:not(:disabled){border-color:var(--gold);color:#f4e4b4}
+.b:disabled{opacity:.35;cursor:not-allowed}
+.b.d{color:#c88080;border-color:#5a2020}.b.p{color:#e8c84a;border-color:#6b5420}
+#msg{font-size:.8rem;color:#b09a70;flex:1;text-align:right}
 </style>
 </head>
 <body>
-
-<!-- MAIN MENU -->
 <div id="menu">
-  <div class="gear-deco" style="top:8%; left:12%; transform:rotate(15deg);"></div>
-  <div class="gear-deco" style="bottom:12%; right:15%; transform:rotate(-25deg); width:110px;height:110px;"></div>
-  <div class="gear-deco" style="top:20%; right:8%; transform:rotate(40deg); width:50px;height:50px;"></div>
-
-  <div class="menu-title">STEAMFORGED</div>
-  <div class="menu-subtitle">Darklands Prototype</div>
-
-  <button class="menu-btn" id="btn-new">Создать новую игру</button>
-  <button class="menu-btn" id="btn-continue" disabled>Продолжить</button>
+ <div class="gear" style="width:150px;height:150px;top:6%;left:8%"></div>
+ <div class="gear" style="width:240px;height:240px;bottom:-5%;right:6%;animation-direction:reverse"></div>
+ <div class="gear" style="width:90px;height:90px;top:22%;right:14%"></div>
+ <h1>STEAMFORGED</h1><div class="sub">Darklands Prototype</div>
+ <button class="mb" id="bn">Создать новую игру</button>
+ <button class="mb" id="bc" disabled>Продолжить</button>
 </div>
-
-<!-- GAME -->
+<div id="fsel"><h2>ВЫБЕРИТЕ ФРАКЦИЮ</h2><div class="fcs" id="fc"></div><button class="mb" id="bback" style="margin-top:18px">Назад</button></div>
 <div id="game">
-  <div id="top-bar">
-    <div class="turn-info">Ход <span id="turn-num">1</span></div>
-    <div id="resources">
-      <div class="res-item"><div class="res-icon coins">₡</div><span id="res-coins">1000</span></div>
-      <div class="res-item"><div class="res-icon food">🍖</div><span id="res-food">30</span></div>
-      <div class="res-item"><div class="res-icon metal">⚙</div><span id="res-metal">0</span></div>
-      <div class="res-item"><div class="res-icon oil">🛢</div><span id="res-oil">0</span></div>
-    </div>
-  </div>
-
-  <div id="map-container">
-    <div id="map"></div>
-  </div>
-
-  <div id="legend">
-    <div class="leg-item"><div class="leg-color" style="background:#4a0e12"></div> Море (бордовое)</div>
-    <div class="leg-item"><div class="leg-color" style="background:#1a2a18"></div> Болото</div>
-    <div class="leg-item"><div class="leg-color" style="background:#6b5a30"></div> Пустыня</div>
-    <div class="leg-item"><div class="leg-color" style="background:#3a3a42"></div> Горы</div>
-    <div class="leg-item"><div class="leg-color" style="background:#5a4a28"></div> Степь</div>
-    <div class="leg-item"><div class="leg-color" style="background:#1a2e18"></div> Лес</div>
-  </div>
-
-  <div id="bottom-bar">
-    <div class="action-btns">
-      <button class="action-btn primary" id="btn-recruit" disabled>Нанять крестьян (200₡)</button>
-      <button class="action-btn" id="btn-found" disabled>Основать город (50🍖 + 350₡)</button>
-      <button class="action-btn danger" id="btn-endturn">Закончить ход</button>
-      <button class="action-btn" id="btn-menu">В меню</button>
-    </div>
-    <div id="info-panel">Выберите клетку или отряд</div>
-  </div>
+ <div id="top"><div class="t"><span id="fn"></span> · Ход <b id="tn">1</b> · Отряды <b id="sqn">0</b></div>
+  <div id="res">
+   <div class="r"><span class="ri" id="i0"></span><span id="r0"></span></div>
+   <div class="r"><span class="ri" id="i1"></span><span id="r1"></span></div>
+   <div class="r"><span class="ri" id="i2"></span><span id="r2"></span></div>
+   <div class="r"><span class="ri" id="i3"></span><span id="r3"></span></div>
+  </div></div>
+ <div id="mc"><div id="wrap"><canvas id="cv"></canvas><div id="pop"></div></div></div>
+ <div id="bot">
+  <div><button class="b d" id="bend">Закончить ход</button> <button class="b" id="bmenu">В меню</button></div>
+  <div id="msg"></div>
+ </div>
 </div>
-
-<!-- Simple confirm modal -->
-<div class="modal-overlay" id="modal">
-  <div class="modal">
-    <h3 id="modal-title">Подтверждение</h3>
-    <p id="modal-text"></p>
-    <div class="modal-btns">
-      <button class="action-btn primary" id="modal-yes">Да</button>
-      <button class="action-btn" id="modal-no">Нет</button>
-    </div>
-  </div>
-</div>
-
 <script>
-// ===================== CONFIG =====================
-const MAP_W = 16;
-const MAP_H = 16;
-const CELL_SIZE = 38;
+/* ================= config ================= */
+const W=16,H=16,T=64,LAND=['swamp','desert','mountain','steppe','forest'];
+const NAMES={sea:'Море',swamp:'Болото',desert:'Пустыня',mountain:'Горы',steppe:'Степь',forest:'Лес'};
+const KEY='steamforged_save3';
+let S=null,sel=null,terr=null,msg='',popHide=false;
+const cv=document.getElementById('cv'),c=cv.getContext('2d');
+cv.width=W*T;cv.height=H*T;
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const hs=(x,y,k)=>{const n=Math.sin(x*127.1+y*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
+const inB=(x,y)=>x>=0&&y>=0&&x<W&&y<H;
+const nb=(x,y)=>[[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(p=>inB(...p));
+const adj8=(x,y)=>{const r=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if((a||b)&&inB(x+a,y+b))r.push([x+a,y+b]);return r};
+const tile=(x,y)=>S.tiles[x+y*W];
+const isLand=(x,y)=>tile(x,y)!=='sea';
+const cityAt=(x,y)=>S.cities.find(q=>q.x===x&&q.y===y);
+const squadAt=(x,y)=>S.squads.find(q=>q.x===x&&q.y===y);
+const selSquad=()=>sel&&sel.sq!=null?S.squads.find(q=>q.id===sel.sq):null;
+const bAt=(x,y)=>(S.bld[x+y*W]||{}).t;
+const mine=()=>S.squads.filter(s=>s.owner==='p');
+const cap=()=>3*S.cities.filter(q=>q.owner==='p').length;
+const hasForge=()=>Object.values(S.bld).some(b=>b.t==='forge');
+const dist=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
+const fmt=n=>Math.round(n*10)/10;
 
-const BIOMES = ['sea', 'swamp', 'desert', 'mountain', 'steppe', 'forest'];
-const LAND_BIOMES = ['swamp', 'desert', 'mountain', 'steppe', 'forest'];
-
-const UNIT_COST = 200;
-const CITY_COST_FOOD = 50;
-const CITY_COST_COINS = 350;
-const FOOD_PER_CITY = 5;
-const SQUAD_SIZE = 10;
-const UNIT_MAX_HP = 10;
-
-// ===================== STATE =====================
-let state = null;
-let selected = null; // {type: 'cell'|'squad', x, y, squadId?}
-let mode = 'select'; // select | move | found
-
-// ===================== UTIL =====================
-function rand(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
+/* ================= units ================= */
+const TY={
+ peasant:{nm:'Крестьяне',n:10,hp:10,dmg:2,arm:0,rng:1,mv:1,c:200,m:0,o:0},
+ spear:{nm:'Копейщики',n:10,hp:12,dmg:3,arm:1,rng:1,mv:1,c:300,m:15,o:0},
+ healer:{nm:'Лекари',n:10,hp:8,dmg:1,arm:0,rng:1,mv:1,c:350,m:0,o:0},
+ gun:{nm:'Стрелки',n:10,hp:6,dmg:9,arm:0,rng:2,mv:1,c:600,m:30,o:0},
+ knight:{nm:'Рыцари',n:10,hp:25,dmg:4,arm:3,rng:1,mv:1,c:900,m:60,o:0},
+ warlord:{nm:'Военачальник',n:1,hp:25,dmg:3,arm:1,rng:1,mv:1,c:700,m:0,o:0},
+ oilmage:{nm:'Нефтемаг',n:1,hp:10,dmg:8,arm:0,rng:2,mv:3,c:600,m:0,o:12,aoe:1}};
+const BAND={nm:'Бандиты',n:6,hp:8,dmg:2,arm:0,rng:1,mv:0};
+const stat=s=>s.owner==='b'?BAND:TY[s.type];
+function newSquad(type,x,y,owner){
+ const t=owner==='b'?BAND:TY[type];
+ return{id:S.ns++,type,owner,x,y,moved:true,atk:true,arr:S.turn,units:Array.from({length:t.n},()=>({hp:t.hp,mh:t.hp}))};
 }
-function chance(p) { return Math.random() < p; }
-
-function idx(x, y) { return y * MAP_W + x; }
-function inBounds(x, y) { return x >= 0 && x < MAP_W && y >= 0 && y < MAP_H; }
-
-function neighbors4(x, y) {
-  return [[x+1,y],[x-1,y],[x,y+1],[x,y-1]].filter(([nx,ny]) => inBounds(nx,ny));
+const FACS=[
+ {id:'fr',name:'Французы',col:'#3a5ad0',desc:'Синие мундиры, белые перевязи и треуголки'},
+ {id:'de',name:'Немцы',col:'#c8c8c8',desc:'Серо-зелёная форма и каски с шипом'},
+ {id:'cn',name:'Китайцы',col:'#d02020',desc:'Красные халаты и конические соломенные шляпы'},
+ {id:'mn',name:'Монголы',col:'#1a9a9a',desc:'Кожа, меха и меховые шапки с бирюзовыми поясами'},
+ {id:'oc',name:'Оккультисты',col:'#9a40e0',desc:'Чёрные мантии, капюшоны и светящиеся глаза'}];
+const FAC=()=>FACS.find(f=>f.id===S.fac);
+const ln=(g,col,w,a,b,x,y)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()};
+const sh=(g,x,y)=>{g.fillStyle='rgba(0,0,0,.4)';g.beginPath();g.ellipse(x,y,5,1.8,0,0,7);g.fill()};
+function body(g,x,y,leg,tun,skin){
+ sh(g,x,y);ln(g,leg,1.8,x-1.5,y-6,x-2,y);ln(g,leg,1.8,x+1.5,y-6,x+2,y);
+ g.fillStyle=tun;g.fillRect(x-3.5,y-13,7,8);g.fillStyle=skin;g.beginPath();g.arc(x,y-16,2.8,0,7);g.fill();
+}
+/* faction outfits (unarmed) */
+const U={
+ fr(g,x,y){body(g,x,y,'#eee','#2a4aa0','#e0b890');ln(g,'#fff',1,x-3,y-13,x+3,y-6);ln(g,'#fff',1,x+3,y-13,x-3,y-6);
+  g.fillStyle='#c02020';g.fillRect(x-3.5,y-13,7,1.5);g.fillStyle='#111';g.beginPath();g.moveTo(x-6,y-17);g.lineTo(x,y-23);g.lineTo(x+6,y-17);g.fill();ln(g,'#fff',.8,x-6,y-17,x+6,y-17)},
+ de(g,x,y){body(g,x,y,'#222','#4a5a48','#e0b890');g.fillStyle='#111';g.fillRect(x-3.5,y-8,7,1.5);g.fillStyle='#a02020';g.fillRect(x-3.5,y-13,7,1.5);
+  g.fillStyle='#1a1a20';g.beginPath();g.arc(x,y-17,3.4,Math.PI,0);g.fill();g.fillRect(x-3.4,y-17,6.8,1);ln(g,'#d8b030',1.4,x,y-20,x,y-25);g.fillStyle='#d8b030';g.fillRect(x-1,y-19.5,2,2)},
+ cn(g,x,y){body(g,x,y,'#222','#b02020','#e8c898');g.fillStyle='#8a1818';g.fillRect(x-4,y-6,8,4);g.fillStyle='#e8c030';g.fillRect(x-.8,y-13,1.6,8);
+  g.fillStyle='#d8b858';g.beginPath();g.moveTo(x-7,y-17);g.lineTo(x,y-25);g.lineTo(x+7,y-17);g.fill()},
+ mn(g,x,y){body(g,x,y,'#3a2a1a','#6a4020','#c89a6a');g.fillStyle='#1a9a9a';g.fillRect(x-3.5,y-8,7,2);
+  g.fillStyle='#4a3020';g.beginPath();g.ellipse(x,y-18,4.6,2.6,0,0,7);g.fill();g.fillRect(x-4.6,y-18,2,5);g.fillRect(x+2.6,y-18,2,5);
+  g.fillStyle='#2a1a10';g.beginPath();g.arc(x,y-20,1.6,0,7);g.fill();ln(g,'#bbb',1,x-4,y-7,x-7,y-1)},
+ oc(g,x,y){sh(g,x,y);g.fillStyle='rgba(160,60,220,.2)';g.beginPath();g.ellipse(x,y-9,8,12,0,0,7);g.fill();
+  g.fillStyle='#1c1026';g.beginPath();g.moveTo(x-3,y-14);g.lineTo(x+3,y-14);g.lineTo(x+5.5,y);g.lineTo(x-5.5,y);g.fill();
+  g.fillStyle='#120a1a';g.beginPath();g.moveTo(x-4,y-12);g.lineTo(x,y-22);g.lineTo(x+4,y-12);g.fill();
+  g.fillStyle='#d060ff';g.fillRect(x-1.8,y-16,1.2,1.2);g.fillRect(x+.6,y-16,1.2,1.2);
+  g.strokeStyle='#a040e0';g.lineWidth=.8;g.beginPath();g.arc(x,y-6,2,0,7);g.stroke()}
+};
+/* unit-type gear drawn over the outfit */
+const WP={
+ peasant(g,x,y){ln(g,'#8a6a3a',1.2,x+5,y+1,x+5,y-19);ln(g,'#b8b8c0',1,x+3,y-19,x+3,y-23);ln(g,'#b8b8c0',1,x+5,y-19,x+5,y-24);ln(g,'#b8b8c0',1,x+7,y-19,x+7,y-23);ln(g,'#b8b8c0',1,x+3,y-19,x+7,y-19)},
+ spear(g,x,y,col){ln(g,'#6a4a20',1.3,x+6,y,x+6,y-27);g.fillStyle='#d0d4dc';g.beginPath();g.moveTo(x+4.5,y-26);g.lineTo(x+6,y-32);g.lineTo(x+7.5,y-26);g.fill();ln(g,col,2,x+6,y-25,x+6,y-21);ln(g,'#6a4020',1.6,x-4,y-12,x-4,y-5)},
+ knight(g,x,y,col){g.fillStyle='#9aa2ac';g.fillRect(x-4.5,y-14,9,10);g.strokeStyle='#333';g.lineWidth=.8;g.strokeRect(x-4.5,y-14,9,10);
+  g.fillStyle='#b4bcc6';g.beginPath();g.arc(x,y-17,3.8,0,7);g.fill();g.stroke();ln(g,'#222',1,x-3,y-17.5,x+3,y-17.5);ln(g,col,2.2,x,y-20.5,x-3,y-25);
+  g.fillStyle=col;g.beginPath();g.moveTo(x-9,y-13);g.lineTo(x-4,y-13);g.lineTo(x-4,y-6);g.lineTo(x-6.5,y-3);g.lineTo(x-9,y-6);g.fill();g.strokeStyle='#ddd';g.stroke();
+  ln(g,'#e0e0e8',1.6,x+6,y-6,x+6,y-22);ln(g,'#c9a227',1.6,x+3.5,y-8,x+8.5,y-8)},
+ gun(g,x,y){ln(g,'#7a5a2a',1,x-3,y-13,x+3,y-6);ln(g,'#6a4020',2,x+4,y-1,x+4.5,y-10);ln(g,'#222',1.6,x+4.5,y-10,x+5,y-25);ln(g,'#ddd',.6,x+5,y-25,x+5,y-28)},
+ healer(g,x,y){g.fillStyle='#f2f2f2';g.fillRect(x-3.5,y-13,7,9);g.fillStyle='#c02020';g.fillRect(x-.8,y-12,1.6,6);g.fillRect(x-2.8,y-10,5.6,1.6);
+  ln(g,'#7a5a30',1.2,x-5,y,x-5,y-22);g.fillStyle='rgba(90,240,130,.35)';g.beginPath();g.arc(x-5,y-23,4.3,0,7);g.fill();g.fillStyle='#60e080';g.beginPath();g.arc(x-5,y-23,2.2,0,7);g.fill()},
+ warlord(g,x,y,col){g.fillStyle='#8a1010';g.beginPath();g.moveTo(x-3,y-13);g.lineTo(x-7,y-1);g.lineTo(x-1,y-4);g.fill();
+  g.fillStyle='#d8b030';g.fillRect(x-5,y-14,3,2);g.fillRect(x+2,y-14,3,2);g.beginPath();g.arc(x,y-17.5,3.3,Math.PI,0);g.fill();ln(g,'#c02020',2.4,x,y-21,x+1,y-25);
+  ln(g,'#5a3a1a',1.3,x+6,y,x+6,y-30);g.fillStyle=col;g.beginPath();g.moveTo(x+6,y-30);g.lineTo(x+13,y-27);g.lineTo(x+6,y-24);g.fill();ln(g,'#e0e0e8',1.4,x-5,y-5,x-5,y-14)},
+ oilmage(g,x,y){g.fillStyle='#3a3a3e';g.fillRect(x-7,y-13,4,9);ln(g,'#3a3a3e',1.2,x-5,y-13,x+4,y-10);
+  g.fillStyle='#1a1418';g.fillRect(x-3.5,y-13,7,8);g.fillStyle='#e8a030';g.beginPath();g.arc(x-1.2,y-16.3,1.2,0,7);g.arc(x+1.2,y-16.3,1.2,0,7);g.fill();
+  g.fillStyle='rgba(255,120,30,.35)';g.beginPath();g.arc(x+7,y-12,5,0,7);g.fill();g.fillStyle='#0a0a0c';g.beginPath();g.arc(x+7,y-12,2.8,0,7);g.fill();g.strokeStyle='#ff8a30';g.lineWidth=.8;g.stroke()}
+};
+function drawBandit(g,x,y){
+ body(g,x,y,'#2a2018','#4a3a30','#c8a078');g.fillStyle='#2a2420';g.beginPath();g.moveTo(x-4,y-14);g.lineTo(x,y-22);g.lineTo(x+4,y-14);g.fill();
+ ln(g,'#b02020',1.8,x-3,y-15,x+3,y-15);ln(g,'#5a3a1a',2.2,x+5,y,x+6,y-16);g.fillStyle='#3a2a1a';g.fillRect(x+4,y-20,4,6);
+}
+function drawUnit(g,s,x,y,u){
+ if(s.owner==='b')drawBandit(g,x,y);
+ else{const big=s.type==='warlord'||s.type==='knight';g.save();
+  if(big){g.translate(x,y);g.scale(1.15,1.15);g.translate(-x,-y)}
+  U[S.fac](g,x,y);WP[s.type](g,x,y,FAC().col);g.restore()}
+ const r=u.hp/u.mh;g.fillStyle='#000c';g.fillRect(x-5.5,y-36,11,3);
+ g.fillStyle=r>.6?'#6ac04a':r>.3?'#d8b030':'#d04030';g.fillRect(x-5,y-35.5,10*Math.max(0,r),2);
+}
+function upos(n,i,px,py){return n<=5?[px+32+(i-(n-1)/2)*11.5,py+50]:[px+9+(i%5)*11.5,py+(i<5?39:61)]}
+function drawSquad(s){
+ const px=s.x*T,py=s.y*T;c.save();
+ if(cityAt(s.x,s.y)){c.translate(px+T/2,py+T);c.scale(.8,.8);c.translate(-(px+T/2),-(py+T))}
+ s.units.forEach((u,i)=>{const [x,y]=upos(s.units.length,i,px,py);drawUnit(c,s,x,y,u)});c.restore();
 }
 
-// ===================== MAP GENERATION =====================
-function generateMap() {
-  const tiles = new Array(MAP_W * MAP_H).fill(null);
-
-  // 1. Create large water bodies (seed + flood expand)
-  const waterSeeds = rand(3, 5);
-  const waterSet = new Set();
-  for (let i = 0; i < waterSeeds; i++) {
-    const sx = rand(0, MAP_W - 1);
-    const sy = rand(0, MAP_H - 1);
-    // expand into blob
-    const queue = [[sx, sy]];
-    const size = rand(12, 28);
-    let count = 0;
-    while (queue.length && count < size) {
-      const [cx, cy] = queue.shift();
-      const k = idx(cx, cy);
-      if (waterSet.has(k)) continue;
-      waterSet.add(k);
-      count++;
-      neighbors4(cx, cy).forEach(([nx,ny]) => {
-        if (!waterSet.has(idx(nx,ny)) && chance(0.65)) queue.push([nx,ny]);
-      });
-    }
+/* ================= map generation ================= */
+function genMap(){
+ const t=new Array(W*H).fill(null),water=new Set();
+ for(let i=rand(3,5);i>0;i--){
+  const q=[[rand(0,W-1),rand(0,H-1)]],size=rand(14,30);let n=0;
+  while(q.length&&n<size){
+   const [a,b]=q.shift(),k=a+b*W;if(water.has(k))continue;water.add(k);n++;
+   nb(a,b).forEach(([u,v])=>{if(!water.has(u+v*W)&&Math.random()<.65)q.push([u,v])});
   }
-  // ensure no single water cells later
-  waterSet.forEach(k => { tiles[k] = 'sea'; });
+ }
+ water.forEach(k=>t[k]='sea');
+ const land=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(t[x+y*W]!=='sea')land.push([x,y]);
+ const cl=['steppe','desert','forest'],seeds=[];
+ for(let i=0;i<9;i++){const p=land[rand(0,land.length-1)];seeds.push({x:p[0],y:p[1],b:cl[i%3]})}
+ land.forEach(([x,y])=>{
+  let best=seeds[0],bd=999;
+  seeds.forEach(s=>{const d=Math.abs(s.x-x)+Math.abs(s.y-y)+rand(0,3);if(d<bd){bd=d;best=s}});
+  const k=x+y*W;t[k]=best.b;const r=Math.random();
+  if(r<.11)t[k]='swamp';else if(r<.21)t[k]='mountain';else if(r<.27)t[k]=LAND[rand(0,4)];
+ });
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)
+  if(t[x+y*W]==='sea'&&!nb(x,y).some(([u,v])=>t[u+v*W]==='sea'))t[x+y*W]=cl[rand(0,2)];
+ return t;
+}
+function startPos(t){
+ let best={x:8,y:8},bs=-999;
+ for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++){
+  const b=t[x+y*W];if(b==='sea'||b==='mountain')continue;
+  let s=30-Math.abs(x-8)-Math.abs(y-8);
+  if(b==='steppe'||b==='forest')s+=8;else if(b==='swamp')s-=5;
+  if(s>bs){bs=s;best={x,y}}
+ }
+ return best;
+}
+function newGame(fid){
+ const tiles=genMap(),p=startPos(tiles);
+ S={tiles,fac:fid,dep:{},bld:{},ruins:[],cities:[{id:0,x:p.x,y:p.y,cap:true,owner:'p'}],squads:[],ns:1,res:{coins:1000,food:30,metal:0,oil:0},turn:1};
+ const land=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(tiles[x+y*W]!=='sea')land.push([x,y]);
+ const pick=()=>land[rand(0,land.length-1)];
+ const free=(x,y)=>!cityAt(x,y)&&!S.dep[x+y*W]&&!S.ruins.some(r=>r.x===x&&r.y===y);
+ let n=0,g=0;
+ while(n<6&&g++<500){const [x,y]=pick();
+  if(tiles[x+y*W]!=='mountain'&&S.cities.every(q=>Math.abs(q.x-x)+Math.abs(q.y-y)>=4)){S.cities.push({id:S.cities.length,x,y,cap:false,owner:'n'});n++}}
+ land.forEach(([x,y])=>{if(!free(x,y))return;const k=x+y*W,r=Math.random();
+  if(r<(tiles[k]==='mountain'?.16:.06))S.dep[k]='metal';else if(r>.988)S.dep[k]='oil'});
+ let oils=Object.values(S.dep).filter(v=>v==='oil').length;g=0;
+ while(oils<2&&g++<500){const [x,y]=pick();if(free(x,y)){S.dep[x+y*W]='oil';oils++}}
+ n=0;g=0;
+ while(n<5&&g++<500){const [x,y]=pick();if(free(x,y)&&Math.abs(x-p.x)+Math.abs(y-p.y)>=4){S.ruins.push({x,y});n++}}
+ n=0;g=0;
+ while(n<5&&g++<500){const [x,y]=pick();
+  if(free(x,y)&&!squadAt(x,y)&&Math.abs(x-p.x)+Math.abs(y-p.y)>=5){S.squads.push(newSquad('b',x,y,'b'));n++}}
+ sel=null;popHide=false;msg='Нажмите на свою столицу, чтобы нанять отряд';save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem(KEY);if(!r)return false;S=JSON.parse(r);sel=null;popHide=false;msg='';return true}catch(e){return false}}
+function hasSave(){try{return !!localStorage.getItem(KEY)}catch(e){return false}}
 
-  // 2. Land biomes with clustering (except swamp & mountain which stay scattered)
-  const landCells = [];
-  for (let y = 0; y < MAP_H; y++) {
-    for (let x = 0; x < MAP_W; x++) {
-      if (tiles[idx(x,y)] !== 'sea') landCells.push([x,y]);
-    }
+/* ================= terrain art ================= */
+const BASE={sea:['#5e121a','#380a10'],swamp:['#30402c','#1b2a1e'],desert:['#b09056','#8c6e3c'],mountain:['#585862','#3a3a44'],steppe:['#7c643a','#5a4628'],forest:['#25401f','#15280f']};
+function pine(g,x,y,s){
+ g.fillStyle='#2a1a0e';g.fillRect(x-1.5*s,y,3*s,6*s);
+ for(let i=0;i<3;i++){
+  const w=(11-i*2.5)*s,yy=y-i*7*s;
+  g.fillStyle=i%2?'#1c4a22':'#173a1a';
+  g.beginPath();g.moveTo(x,yy-12*s);g.lineTo(x+w/2,yy+2*s);g.lineTo(x-w/2,yy+2*s);g.fill();
+  g.fillStyle='rgba(120,180,90,.18)';
+  g.beginPath();g.moveTo(x,yy-12*s);g.lineTo(x-w/2,yy+2*s);g.lineTo(x-w/6,yy+2*s);g.fill();
+ }
+}
+function peak(g,x,y,w,h){
+ g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x+w*.1,y,w*.6,h*.12,0,0,7);g.fill();
+ g.fillStyle='#8a8a98';g.beginPath();g.moveTo(x,y-h);g.lineTo(x-w/2,y);g.lineTo(x+w*.05,y);g.fill();
+ g.fillStyle='#3c3c4a';g.beginPath();g.moveTo(x,y-h);g.lineTo(x+w/2,y);g.lineTo(x+w*.05,y);g.fill();
+ g.fillStyle='#e8e8f0';g.beginPath();g.moveTo(x,y-h);g.lineTo(x-w*.14,y-h*.68);g.lineTo(x-w*.03,y-h*.74);g.lineTo(x+w*.06,y-h*.64);g.lineTo(x+w*.15,y-h*.7);g.fill();
+}
+function drawTile(g,b,x,y){
+ const px=x*T,py=y*T,[a,d]=BASE[b],gr=g.createLinearGradient(px,py,px+T,py+T);
+ gr.addColorStop(0,a);gr.addColorStop(1,d);g.fillStyle=gr;g.fillRect(px,py,T,T);
+ for(let i=0;i<40;i++){g.fillStyle=hs(x,y,i+9)>.5?'rgba(0,0,0,.08)':'rgba(255,255,255,.04)';g.fillRect(px+hs(x,y,i)*T,py+hs(x,y,i+50)*T,2+hs(x,y,i+80)*3,2)}
+ const r=k=>hs(x,y,k);g.lineCap='round';
+ if(b==='sea'){
+  for(let i=0;i<4;i++){g.strokeStyle='rgba(210,80,90,'+(.12+r(i+20)*.15)+')';g.lineWidth=1.5;g.beginPath();g.arc(px+8+r(i)*48,py+10+i*14+r(i+5)*6,5+r(i+9)*4,Math.PI*1.1,Math.PI*1.9);g.stroke()}
+ }else if(b==='desert'){
+  for(let i=0;i<3;i++){const yy=py+14+i*20+r(i)*6;g.strokeStyle='rgba(235,205,140,.35)';g.lineWidth=2;g.beginPath();g.moveTo(px+2,yy);g.quadraticCurveTo(px+T*.4,yy-9,px+T*.7,yy+2);g.quadraticCurveTo(px+T*.85,yy+6,px+T-2,yy-2);g.stroke();g.strokeStyle='rgba(90,60,20,.25)';g.beginPath();g.moveTo(px+2,yy+3);g.quadraticCurveTo(px+T*.4,yy-6,px+T*.7,yy+5);g.stroke()}
+  if(r(3)>.7){const cx=px+20+r(4)*24,cy=py+44;g.fillStyle='#3d5a2a';g.fillRect(cx-2,cy-14,4,14);g.fillRect(cx-8,cy-10,3,6);g.fillRect(cx-8,cy-10,6,3);g.fillRect(cx+5,cy-12,3,6);g.fillRect(cx+2,cy-12,6,3)}
+ }else if(b==='mountain'){
+  peak(g,px+18+r(1)*6,py+54,34,34);peak(g,px+44,py+58,36,44);
+ }else if(b==='forest'){
+  for(let i=0;i<5;i++)pine(g,px+10+(i%3)*22+r(i)*6,py+22+Math.floor(i/3)*28+r(i+9)*4,.85+r(i+3)*.3);
+ }else if(b==='swamp'){
+  for(let i=0;i<3;i++){const cx=px+14+r(i)*36,cy=py+14+i*18+r(i+6)*6;g.fillStyle='rgba(18,40,42,.85)';g.beginPath();g.ellipse(cx,cy,9+r(i+2)*7,4+r(i+4)*3,0,0,7);g.fill();g.strokeStyle='rgba(120,170,140,.3)';g.lineWidth=1;g.stroke()}
+  for(let i=0;i<7;i++){const rx=px+6+r(i+30)*52,ry=py+20+r(i+40)*34;g.strokeStyle='#6a7a3a';g.lineWidth=1.5;g.beginPath();g.moveTo(rx,ry);g.lineTo(rx+(r(i)-.5)*3,ry-9);g.stroke();g.fillStyle='#4a3020';g.fillRect(rx-1,ry-13,2.5,5)}
+  g.strokeStyle='#241a12';g.lineWidth=2;g.beginPath();g.moveTo(px+50,py+58);g.lineTo(px+50,py+40);g.moveTo(px+50,py+46);g.lineTo(px+44,py+40);g.moveTo(px+50,py+43);g.lineTo(px+56,py+37);g.stroke();
+ }else{
+  g.strokeStyle='rgba(30,18,6,.4)';g.lineWidth=1;
+  for(let i=0;i<3;i++){let cx=px+r(i)*T,cy=py+r(i+7)*T;g.beginPath();g.moveTo(cx,cy);for(let j=0;j<4;j++){cx+=(r(i*9+j)-.4)*14;cy+=(r(i*9+j+4)-.3)*12;g.lineTo(cx,cy)}g.stroke()}
+  for(let i=0;i<6;i++){g.fillStyle=i%2?'#8a7a68':'#6a5a4a';g.beginPath();g.ellipse(px+6+r(i+60)*50,py+6+r(i+70)*50,2+r(i)*2.5,1.5+r(i+3)*1.5,0,0,7);g.fill()}
+  g.fillStyle='rgba(210,170,100,.12)';g.beginPath();g.ellipse(px+20+r(5)*24,py+30,18,9,0,0,7);g.fill();
+ }
+ g.strokeStyle='rgba(0,0,0,.28)';g.lineWidth=1;g.strokeRect(px+.5,py+.5,T-1,T-1);
+}
+function drawDep(g,t,x,y){
+ const px=x*T+4,py=y*T+T-4;
+ if(t==='metal'){
+  const ch=(cx,cy,s,a,b)=>{g.fillStyle=a;g.beginPath();g.moveTo(cx-s,cy);g.lineTo(cx-s*.7,cy-s*1.2);g.lineTo(cx,cy-s*1.6);g.lineTo(cx+s*.8,cy-s*1.1);g.lineTo(cx+s,cy);g.fill();
+   g.fillStyle=b;g.beginPath();g.moveTo(cx-s*.7,cy-s*1.2);g.lineTo(cx,cy-s*1.6);g.lineTo(cx+s*.8,cy-s*1.1);g.lineTo(cx,cy-s*.7);g.fill();g.strokeStyle='#1a1c22';g.lineWidth=1;g.stroke()};
+  ch(px+8,py,8,'#59606c','#aab4c4');ch(px+21,py,6,'#4a505c','#8a96a8');ch(px+14,py-6,5,'#666e7c','#c0cad8');
+  g.fillStyle='#ffd860';g.fillRect(px+5,py-6,2,2);g.fillRect(px+19,py-5,2,2);g.fillRect(px+12,py-14,2,2);
+ }else{
+  g.fillStyle='#050507';g.beginPath();g.ellipse(px+14,py-5,14,7,0,0,7);g.fill();
+  g.strokeStyle='rgba(150,90,230,.65)';g.lineWidth=1.5;g.beginPath();g.ellipse(px+11,py-6,6,2.5,0,0,Math.PI*1.4);g.stroke();
+  g.strokeStyle='rgba(60,200,150,.5)';g.beginPath();g.ellipse(px+17,py-4,5,2,0,0,Math.PI*1.2);g.stroke();
+  g.fillStyle='#050507';g.beginPath();g.moveTo(px+14,py-27);g.bezierCurveTo(px+14,py-27,px+7,py-18,px+7,py-14);g.arc(px+14,py-14,7,Math.PI,0);g.bezierCurveTo(px+21,py-18,px+14,py-27,px+14,py-27);g.fill();
+  g.strokeStyle='#7a5ac8';g.lineWidth=1;g.stroke();g.fillStyle='rgba(255,255,255,.5)';g.beginPath();g.ellipse(px+11,py-14,1.5,3,0,0,7);g.fill();
+ }
+}
+function buildTerrain(){
+ terr=document.createElement('canvas');terr.width=W*T;terr.height=H*T;const g=terr.getContext('2d');
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){drawTile(g,tile(x,y),x,y);const d=S.dep[x+y*W];if(d)drawDep(g,d,x,y)}
+}
+
+/* ================= cities, buildings, ruins ================= */
+function gear(x,y,r,rot,col){
+ c.save();c.translate(x,y);c.rotate(rot);c.fillStyle=col;c.beginPath();
+ for(let i=0;i<16;i++){const a=i*Math.PI/8,rr=i%2?r:r*1.3;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}
+ c.fill();c.fillStyle='#1a120a';c.beginPath();c.arc(0,0,r*.4,0,7);c.fill();c.restore();
+}
+function smoke(x,y,tm){for(let i=0;i<3;i++){const a=((tm/1500)+i/3)%1;c.fillStyle='rgba(150,140,130,'+.5*(1-a)+')';c.beginPath();c.arc(x+a*8,y-a*20,2+a*6,0,7);c.fill()}}
+function drawCity(x,y,t,col){
+ const px=x*T,py=y*T;
+ c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(px+32,py+56,28,6,0,0,7);c.fill();
+ c.fillStyle='#2a2018';c.fillRect(px+4,py+50,56,6);
+ c.fillStyle='#4a3c2c';c.fillRect(px+16,py+30,32,22);c.strokeStyle='#150e08';c.lineWidth=1.5;c.strokeRect(px+16,py+30,32,22);
+ c.fillStyle='#6a3a24';c.beginPath();c.moveTo(px+13,py+31);c.lineTo(px+32,py+16);c.lineTo(px+51,py+31);c.fill();c.stroke();
+ for(const tx of [px+6,px+46]){c.fillStyle='#5a4a38';c.fillRect(tx,py+24,12,28);c.strokeRect(tx,py+24,12,28);c.fillStyle='#3a2a1c';c.fillRect(tx-2,py+21,16,4);c.fillStyle='#8a5a22';c.fillRect(tx+4,py+14,4,8)}
+ c.fillStyle='#2a2420';c.fillRect(px+27,py+6,7,12);c.fillRect(px+25,py+4,11,3);
+ smoke(px+31,py+4,t);smoke(px+12,py+12,t);
+ c.fillStyle='#ffb347';for(const [wx,wy] of [[px+20,py+36],[px+38,py+36],[px+9,py+32],[px+49,py+32]])c.fillRect(wx,wy,4,6);
+ c.fillStyle='#1a120a';c.fillRect(px+28,py+42,8,10);
+ gear(px+32,py+27,5,t/900,'#c9a227');gear(px+54,py+49,3.5,-t/700,'#a07820');
+ c.strokeStyle='#3a2a1a';c.lineWidth=1.5;c.beginPath();c.moveTo(px+32,py+16);c.lineTo(px+32,py+3);c.stroke();
+ c.fillStyle=col;c.beginPath();c.moveTo(px+32,py+3);c.lineTo(px+43,py+6+Math.sin(t/300)*1.5);c.lineTo(px+32,py+10);c.fill();
+}
+function drawBld(t,x,y,tm){
+ const px=x*T,py=y*T;
+ if(t==='farm'){
+  for(let i=0;i<5;i++){c.fillStyle='rgba(60,38,16,.6)';c.fillRect(px+3,py+28+i*6,36,3);c.fillStyle='rgba(230,196,70,.85)';for(let j=0;j<6;j++)c.fillRect(px+5+j*6,py+25+i*6,2,4)}
+  c.fillStyle='#8a2a1a';c.fillRect(px+38,py+14,22,18);c.fillStyle='#3a1a10';c.beginPath();c.moveTo(px+35,py+15);c.lineTo(px+49,py+4);c.lineTo(px+63,py+15);c.fill();
+  c.strokeStyle='#e8d8c0';c.lineWidth=1.2;c.strokeRect(px+44,py+20,10,12);c.beginPath();c.moveTo(px+44,py+20);c.lineTo(px+54,py+32);c.moveTo(px+54,py+20);c.lineTo(px+44,py+32);c.stroke();
+ }else if(t==='granary'){
+  c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(px+32,py+54,20,5,0,0,7);c.fill();
+  c.fillStyle='#b8b0a0';c.fillRect(px+22,py+20,20,32);c.fillStyle='rgba(0,0,0,.2)';c.fillRect(px+34,py+20,8,32);
+  c.fillStyle='#6a6258';[28,36,44].forEach(o=>c.fillRect(px+22,py+o,20,2));
+  c.fillStyle='#8a3a2a';c.beginPath();c.arc(px+32,py+20,10,Math.PI,0);c.fill();
+  c.fillStyle='#c8a868';c.beginPath();c.ellipse(px+14,py+52,6,4,0,0,7);c.fill();c.beginPath();c.ellipse(px+50,py+52,6,4,0,0,7);c.fill();
+  c.fillStyle='#4a3a20';c.fillRect(px+29,py+42,6,10);
+ }else if(t==='mine'){
+  c.fillStyle='#1a120a';c.beginPath();c.moveTo(px+16,py+54);c.lineTo(px+16,py+34);c.arc(px+30,py+34,14,Math.PI,0);c.lineTo(px+44,py+54);c.fill();
+  c.fillStyle='#6a4a28';c.fillRect(px+13,py+30,5,26);c.fillRect(px+42,py+30,5,26);c.fillRect(px+11,py+27,38,5);
+  c.fillStyle='#555';c.fillRect(px+24,py+44,14,8);c.fillStyle='#9ab0c8';c.fillRect(px+26,py+42,4,3);c.fillRect(px+32,py+41,4,4);
+  c.fillStyle='#222';c.beginPath();c.arc(px+27,py+53,2,0,7);c.arc(px+36,py+53,2,0,7);c.fill();
+  c.fillStyle='rgba(255,180,60,'+(.6+.3*Math.sin(tm/200))+')';c.fillRect(px+29,py+34,3,3);
+ }else if(t==='smelter'){
+  c.fillStyle='#7a3e28';c.fillRect(px+16,py+26,30,28);c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=1;
+  for(let i=0;i<5;i++){c.beginPath();c.moveTo(px+16,py+31+i*5);c.lineTo(px+46,py+31+i*5);c.stroke()}
+  c.fillStyle='#2a2420';c.fillRect(px+36,py+8,8,20);c.fillRect(px+34,py+6,12,3);
+  c.fillStyle='rgba(255,'+(130+Math.sin(tm/90)*50|0)+',30,.95)';c.beginPath();c.moveTo(px+25,py+54);c.lineTo(px+25,py+50);c.arc(px+31,py+50,6,Math.PI,0);c.lineTo(px+37,py+54);c.fill();
+  smoke(px+40,py+6,tm);gear(px+22,py+32,3.5,tm/600,'#c9a227');
+ }else if(t==='oil'){
+  c.fillStyle='#08080a';c.beginPath();c.ellipse(px+32,py+55,22,5,0,0,7);c.fill();
+  c.strokeStyle='#3a3a3e';c.lineWidth=2;c.beginPath();c.moveTo(px+14,py+54);c.lineTo(px+24,py+12);c.lineTo(px+34,py+54);c.stroke();c.lineWidth=1;
+  for(let i=0;i<4;i++){const yy=py+52-i*10,hw=9-i*2;c.beginPath();c.moveTo(px+24-hw,yy);c.lineTo(px+24+hw,yy);c.stroke()}
+  c.fillStyle='#2a2a2e';c.fillRect(px+44,py+40,4,14);c.fillRect(px+40,py+52,12,3);
+  c.save();c.translate(px+46,py+40);c.rotate(Math.sin(tm/500)*.25);c.fillStyle='#b02020';c.fillRect(-12,-2,24,4);c.fillStyle='#2a2a2a';c.fillRect(8,-5,6,8);c.restore();
+ }else if(t==='forge'){
+  c.fillStyle='#4a4a52';c.fillRect(px+14,py+28,36,26);c.strokeStyle='#1a1a1e';c.lineWidth=1.5;c.strokeRect(px+14,py+28,36,26);
+  c.fillStyle='#2a2a30';c.beginPath();c.moveTo(px+10,py+29);c.lineTo(px+32,py+16);c.lineTo(px+54,py+29);c.fill();
+  c.fillStyle='#1c1c20';c.fillRect(px+40,py+8,7,16);smoke(px+43,py+8,tm);
+  c.fillStyle='rgba(255,'+(110+Math.sin(tm/100)*40|0)+',20,.95)';c.fillRect(px+26,py+40,12,14);
+  c.fillStyle='#222';c.fillRect(px+18,py+50,8,3);c.fillRect(px+20,py+47,4,3);
+ }
+}
+function drawRuin(x,y,t){
+ const px=x*T,py=y*T;
+ c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(px+32,py+54,24,5,0,0,7);c.fill();
+ c.fillStyle='#a8a296';c.fillRect(px+12,py+22,8,32);c.fillRect(px+40,py+30,8,24);c.fillRect(px+22,py+48,16,6);
+ c.fillStyle='#8a8478';c.fillRect(px+16,py+22,4,32);c.fillRect(px+44,py+30,4,24);
+ c.fillStyle='#bdb7aa';c.beginPath();c.moveTo(px+11,py+22);c.lineTo(px+15,py+17);c.lineTo(px+21,py+21);c.lineTo(px+20,py+24);c.lineTo(px+11,py+24);c.fill();
+ c.fillStyle='#8a8478';[[26,44],[50,52],[6,54]].forEach(([a,b])=>c.fillRect(px+a,py+b,5,3));
+ c.fillStyle='rgba(232,200,70,'+(.6+.4*Math.sin(t/300))+')';c.font='bold 14px Cinzel,serif';c.fillText('?',px+28,py+16+Math.sin(t/300)*2);
+}
+
+/* ================= icons / costs ================= */
+const IC=['<svg viewBox="0 0 20 20" width="20" height="20"><circle cx="10" cy="10" r="8" fill="#c9a227" stroke="#6b5420" stroke-width="1.5"/><circle cx="10" cy="10" r="4.5" fill="none" stroke="#6b5420"/></svg>','🍖',
+ '<svg viewBox="0 0 20 20" width="22" height="22"><polygon points="1,15 5,8 15,8 19,15" fill="#9aa4b0" stroke="#3a4048"/><polygon points="5,8 15,8 13.5,5.5 6.5,5.5" fill="#dde4ec" stroke="#3a4048" stroke-width=".6"/><rect x="1" y="15" width="18" height="3" fill="#6a7480" stroke="#3a4048" stroke-width=".6"/></svg>',
+ '<svg viewBox="0 0 20 20" width="22" height="22"><path d="M10 1.5C10 1.5 3.5 9 3.5 13a6.5 6.5 0 0 0 13 0C16.5 9 10 1.5 10 1.5Z" fill="#0c0c10" stroke="#8a62d8" stroke-width="1"/><ellipse cx="7.6" cy="13" rx="1.3" ry="2.4" fill="#fff" opacity=".5"/></svg>'];
+const BN={farm:'Ферма',granary:'Зернохранилище',mine:'Шахта',smelter:'Плавильня',oil:'Нефтяная станция',forge:'Кузница'};
+const COST={farm:100,granary:150,mine:150,smelter:250,oil:300,forge:600};
+const BT=Object.keys(BN);
+const cs=d=>d.c+'₡'+(d.m?' '+d.m+'⚙':'')+(d.o?' '+d.o+'🛢':'');
+
+/* ================= rules ================= */
+function reachable(s){
+ const mv=stat(s).mv,seen={},out=[];let fr=[[s.x,s.y]];seen[s.x+s.y*W]=1;
+ for(let d=0;d<mv;d++){const nx=[];
+  fr.forEach(([x,y])=>nb(x,y).forEach(([u,v])=>{const k=u+v*W;if(seen[k]||!isLand(u,v)||squadAt(u,v))return;seen[k]=1;out.push([u,v]);nx.push([u,v])}));
+  fr=nx}
+ return out;
+}
+const targets=s=>S.squads.filter(e=>e.owner==='b'&&dist(s,e)<=stat(s).rng);
+function canBuild(t,x,y){
+ const k=x+y*W,b=tile(x,y),d=S.dep[k];
+ if(b==='sea'||cityAt(x,y)||S.bld[k]||S.ruins.some(r=>r.x===x&&r.y===y)||squadAt(x,y)&&squadAt(x,y).owner==='b')return false;
+ if(!adj8(x,y).some(([u,v])=>{const q=cityAt(u,v);return q&&q.owner==='p'}))return false;
+ if(t==='mine')return d==='metal';
+ if(t==='oil')return d==='oil';
+ if(d)return false;
+ if(t==='forge')return b==='mountain';
+ const okT=b!=='swamp'&&b!=='mountain';
+ if(t==='farm')return okT;
+ if(t==='granary')return okT&&adj8(x,y).some(([u,v])=>bAt(u,v)==='farm');
+ if(t==='smelter')return adj8(x,y).some(([u,v])=>bAt(u,v)==='mine');
+ return false;
+}
+function canRec(t){
+ const q=sel&&cityAt(sel.x,sel.y),d=TY[t];
+ return !!q&&q.owner==='p'&&!squadAt(sel.x,sel.y)&&mine().length<cap()&&S.res.coins>=d.c&&S.res.metal>=d.m&&S.res.oil>=d.o&&(t!=='knight'||hasForge());
+}
+function recruit(t){
+ if(!canRec(t))return;const d=TY[t];
+ S.res.coins-=d.c;S.res.metal-=d.m;S.res.oil-=d.o;
+ const s=newSquad(t,sel.x,sel.y,'p');S.squads.push(s);sel={x:s.x,y:s.y,sq:s.id};msg=d.nm+' наняты. Они смогут ходить со следующего хода';save();ui();
+}
+function build(t){
+ if(!sel||!canBuild(t,sel.x,sel.y)||S.res.coins<COST[t])return;
+ S.res.coins-=COST[t];S.bld[sel.x+sel.y*W]={t};msg=BN[t]+' построена';save();ui();
+}
+function conquer(){
+ const sq=selSquad(),q=sq&&cityAt(sq.x,sq.y);
+ if(!q||q.owner!=='n'||S.turn<=sq.arr)return;q.owner='p';msg='🏰 Город завоёван!';save();ui();
+}
+function ruinReward(sq){
+ const r=Math.random(),add=(k,v,txt)=>{S.res[k]+=v;return '🏚 В руинах найдено: '+v+' '+txt};
+ if(r<.4)return add('coins',rand(80,250),'монет');
+ if(r<.6)return add('food',rand(10,30),'пищи');
+ if(r<.8)return add('metal',rand(15,40),'металла');
+ if(r<.86)return add('oil',rand(2,4),'нефти');
+ if(mine().length<cap()){
+  const f=nb(sq.x,sq.y).find(([x,y])=>isLand(x,y)&&!squadAt(x,y));
+  if(f){const s=newSquad('peasant',f[0],f[1],'p');s.units=s.units.slice(0,5);S.squads.push(s);return '🏚 В руинах найден отряд из 5 воинов — они присоединились к вам'}
+ }
+ return add('coins',rand(100,200),'монет');
+}
+/* combat */
+const mult=s=>S.squads.some(w=>w.owner==='p'&&w.type==='warlord'&&w!==s&&Math.abs(w.x-s.x)<=1&&Math.abs(w.y-s.y)<=1)?1.5:1;
+function volley(att,def,m){
+ const a=stat(att),d=stat(def),tg=def.units.filter(u=>u.hp>0);if(!tg.length)return;
+ const dm=Math.max(1,a.dmg*m-d.arm);
+ for(let i=0;i<att.units.length;i++)tg[i%tg.length].hp-=dm;
+ def.units=def.units.filter(u=>u.hp>0);
+}
+function blast(att,def,m){
+ const dm=Math.max(1,stat(att).dmg*m-stat(def).arm);
+ def.units.forEach(u=>u.hp-=dm);def.units=def.units.filter(u=>u.hp>0);
+}
+function attack(att,def){
+ const a=stat(att),m=mult(att);
+ const hit=a.aoe?S.squads.filter(e=>e.owner==='b'&&Math.abs(e.x-def.x)+Math.abs(e.y-def.y)<=a.aoe):[def];
+ hit.forEach(e=>a.aoe?blast(att,e,m):volley(att,e,m));
+ att.atk=true;let kills=0;
+ hit.forEach(e=>{if(!e.units.length){S.squads=S.squads.filter(q=>q!==e);kills++}});
+ let t='⚔ Удар'+(m>1?' (бонус военачальника ×1.5)':'')+'.';
+ if(kills){S.res.coins+=150*kills;t+=' Уничтожено отрядов бандитов: '+kills+' (+'+150*kills+'₡).'}
+ if(!a.aoe&&def.units.length&&dist(att,def)<=BAND.rng){volley(def,att,1);t+=' Бандиты ответили.'}
+ if(!att.units.length){S.squads=S.squads.filter(q=>q!==att);sel=null;t+=' Ваш отряд погиб.'}
+ msg=t;save();
+}
+
+/* ================= render ================= */
+function frame(t){
+ requestAnimationFrame(frame);
+ if(!S||$('game').style.display!=='flex')return;
+ c.drawImage(terr,0,0);
+ S.ruins.forEach(r=>drawRuin(r.x,r.y,t));
+ for(const k in S.bld)drawBld(S.bld[k].t,k%W,Math.floor(k/W),t);
+ S.cities.forEach(q=>{drawCity(q.x,q.y,t,q.owner==='p'?FAC().col:'#777');
+  if(q.cap){c.fillStyle='#e8c84a';c.font='12px serif';c.fillText('★',q.x*T+50,q.y*T+14)}});
+ const sq=selSquad();
+ if(sq&&!sq.moved)reachable(sq).forEach(([x,y])=>{c.fillStyle='rgba(110,210,90,.22)';c.fillRect(x*T,y*T,T,T);c.strokeStyle='#6ad04a';c.lineWidth=2;c.strokeRect(x*T+2,y*T+2,T-4,T-4)});
+ if(sq&&!sq.atk)targets(sq).forEach(e=>{c.fillStyle='rgba(220,50,40,'+(.18+.1*Math.sin(t/200))+')';c.fillRect(e.x*T,e.y*T,T,T);c.strokeStyle='#e04030';c.lineWidth=2;c.strokeRect(e.x*T+2,e.y*T+2,T-4,T-4)});
+ S.squads.forEach(drawSquad);
+ if(sel){c.strokeStyle='#e8c84a';c.lineWidth=3;c.globalAlpha=.7+.3*Math.sin(t/250);c.strokeRect(sel.x*T+1.5,sel.y*T+1.5,T-3,T-3);c.globalAlpha=1}
+}
+
+/* ================= UI ================= */
+function pop(){
+ const el=$('pop');
+ if(!sel||popHide){el.style.display='none';return}
+ const x=sel.x,y=sel.y,k=x+y*W,sq=squadAt(x,y),cc=cityAt(x,y);
+ let t='<b>'+NAMES[tile(x,y)]+'</b>';
+ if(S.dep[k])t+=' · залежи '+(S.dep[k]==='metal'?'металла':'нефти');
+ if(S.bld[k])t+=' · '+BN[S.bld[k].t];
+ if(S.ruins.some(r=>r.x===x&&r.y===y))t+=' · руины';
+ if(cc)t+=cc.owner==='n'?' · нейтральный город':cc.cap?' · столица':' · город';
+ let h='<button class="x" data-a="x">×</button><h4>'+t+'</h4>';
+ if(sq){
+  const st=stat(sq),hp=Math.ceil(sq.units.reduce((a,u)=>a+u.hp,0)),mh=sq.units.reduce((a,u)=>a+u.mh,0);
+  h+='<div class="s">'+st.nm+' ('+sq.units.length+') · HP '+hp+'/'+mh+' · урон '+st.dmg+' · броня '+st.arm+' · дальность '+st.rng+(st.aoe?' · по площади':'')+'<br>'+
+   (sq.owner==='b'?'Враг':(sq.moved?'ход сделан':'может ходить')+(sq.atk?'':' · может атаковать'))+'</div>';
+ }
+ if(sq&&sq.owner==='p'&&cc&&cc.owner==='n')
+  h+=S.turn>sq.arr?'<button class="b p" data-a="conq">Завоевать город</button>':'<div class="s">Завоевание — на следующем ходу</div>';
+ else if(cc&&cc.owner==='n')h+='<div class="s">Приведите сюда отряд</div>';
+ if(cc&&cc.owner==='p'){
+  if(squadAt(x,y))h+='<div class="s">Освободите город, чтобы нанять отряд</div>';
+  else if(mine().length>=cap())h+='<div class="s">Достигнут лимит отрядов ('+cap()+')</div>';
+  else Object.keys(TY).forEach(u=>{const d=TY[u];
+   h+='<button class="b" data-a="rec:'+u+'"'+(canRec(u)?'':' disabled')+'>'+d.nm+' — '+cs(d)+(u==='knight'&&!hasForge()?' (нужна кузница)':'')+'</button>'});
+ }
+ BT.filter(b=>canBuild(b,x,y)).forEach(b=>{h+='<button class="b" data-a="bld:'+b+'"'+(S.res.coins>=COST[b]?'':' disabled')+'>'+BN[b]+' — '+COST[b]+'₡</button>'});
+ el.innerHTML=h;el.style.display='block';
+ ['left','right','top','bottom'].forEach(p=>el.style[p]='auto');
+ if(x<W/2)el.style.left=((x+2)*T+4)+'px';else el.style.right=((W-x+1)*T+4)+'px';
+ if(y<H/2)el.style.top=Math.max(0,y*T-10)+'px';else el.style.bottom=Math.max(0,(H-y-1)*T-10)+'px';
+}
+function ui(){
+ $('fn').textContent=FAC().name;$('fn').style.color=FAC().col;
+ $('tn').textContent=S.turn;$('sqn').textContent=mine().length+'/'+cap();
+ ['coins','food','metal','oil'].forEach((k,i)=>{$('r'+i).textContent=fmt(S.res[k])});
+ $('msg').textContent=msg;pop();
+}
+function clickCell(x,y){
+ const sq=selSquad();msg='';popHide=false;
+ if(sq){
+  if(!sq.moved&&reachable(sq).some(p=>p[0]===x&&p[1]===y)){
+   sq.x=x;sq.y=y;sq.moved=true;sq.arr=S.turn;
+   const i=S.ruins.findIndex(r=>r.x===x&&r.y===y);
+   if(i>=0){S.ruins.splice(i,1);msg=ruinReward(sq)}
+   sel={x,y,sq:sq.id};save();ui();return;
   }
-
-  // Assign base with noise-like clusters for steppe, desert, forest
-  const clusterBiomes = ['steppe', 'desert', 'forest'];
-  // seed points
-  const seeds = [];
-  for (let i = 0; i < 9; i++) {
-    const cell = landCells[rand(0, landCells.length - 1)];
-    seeds.push({ x: cell[0], y: cell[1], biome: clusterBiomes[i % 3] });
-  }
-
-  landCells.forEach(([x,y]) => {
-    // nearest seed
-    let best = seeds[0], bestD = 999;
-    seeds.forEach(s => {
-      const d = Math.abs(s.x - x) + Math.abs(s.y - y) + rand(0, 3);
-      if (d < bestD) { bestD = d; best = s; }
-    });
-    tiles[idx(x,y)] = best.biome;
-  });
-
-  // 3. Scatter swamps and mountains (frequent singles, small groups ok but not big biomes)
-  landCells.forEach(([x,y]) => {
-    if (chance(0.11)) tiles[idx(x,y)] = 'swamp';
-    else if (chance(0.10)) tiles[idx(x,y)] = 'mountain';
-  });
-
-  // 4. Occasional single foreign cells inside clusters
-  landCells.forEach(([x,y]) => {
-    if (chance(0.07)) {
-      const other = LAND_BIOMES[rand(0, LAND_BIOMES.length - 1)];
-      tiles[idx(x,y)] = other;
-    }
-  });
-
-  // 5. Clean single water cells (re-assign if isolated)
-  for (let y = 0; y < MAP_H; y++) {
-    for (let x = 0; x < MAP_W; x++) {
-      if (tiles[idx(x,y)] === 'sea') {
-        const neigh = neighbors4(x,y);
-        const waterN = neigh.filter(([nx,ny]) => tiles[idx(nx,ny)] === 'sea').length;
-        if (waterN === 0) {
-          // isolated water → turn to land
-          tiles[idx(x,y)] = clusterBiomes[rand(0,2)];
-        }
-      }
-    }
-  }
-
-  return tiles;
+  const e=squadAt(x,y);
+  if(e&&e.owner==='b'&&!sq.atk&&targets(sq).includes(e)){attack(sq,e);ui();return}
+ }
+ const s=squadAt(x,y);sel={x,y,sq:s&&s.owner==='p'?s.id:null};ui();
 }
-
-function findStartPos(tiles) {
-  // Prefer steppe or forest near center, not mountain/swamp/sea
-  const cx = Math.floor(MAP_W / 2);
-  const cy = Math.floor(MAP_H / 2);
-  let best = null, bestScore = -999;
-  for (let y = 2; y < MAP_H - 2; y++) {
-    for (let x = 2; x < MAP_W - 2; x++) {
-      const b = tiles[idx(x,y)];
-      if (b === 'sea' || b === 'mountain') continue;
-      const dist = Math.abs(x - cx) + Math.abs(y - cy);
-      let score = 30 - dist;
-      if (b === 'steppe' || b === 'forest') score += 8;
-      if (b === 'desert') score += 3;
-      if (b === 'swamp') score -= 5;
-      if (score > bestScore) {
-        bestScore = score;
-        best = {x, y};
-      }
-    }
-  }
-  return best || {x: cx, y: cy};
-}
-
-// ===================== GAME STATE =====================
-function createNewGame() {
-  const tiles = generateMap();
-  const start = findStartPos(tiles);
-
-  const cities = [{
-    id: 0,
-    x: start.x,
-    y: start.y,
-    isCapital: true
-  }];
-
-  // Starting squad of peasants on capital
-  const squads = [{
-    id: 0,
-    x: start.x,
-    y: start.y,
-    units: Array.from({length: SQUAD_SIZE}, () => ({ hp: UNIT_MAX_HP })),
-    moved: false
-  }];
-
-  state = {
-    tiles,
-    cities,
-    squads,
-    nextCityId: 1,
-    nextSquadId: 1,
-    resources: { coins: 1000, food: 30, metal: 0, oil: 0 },
-    turn: 1
-  };
-  selected = null;
-  mode = 'select';
-  saveGame();
-}
-
-function saveGame() {
-  localStorage.setItem('steamforged_save', JSON.stringify(state));
-}
-
-function loadGame() {
-  const raw = localStorage.getItem('steamforged_save');
-  if (!raw) return false;
-  try {
-    state = JSON.parse(raw);
-    selected = null;
-    mode = 'select';
-    return true;
-  } catch (e) {
-    return false;
-  }
-}
-
-function hasSave() {
-  return !!localStorage.getItem('steamforged_save');
-}
-
-// ===================== RENDER =====================
-function renderMap() {
-  const mapEl = document.getElementById('map');
-  mapEl.style.gridTemplateColumns = `repeat(${MAP_W}, ${CELL_SIZE}px)`;
-  mapEl.innerHTML = '';
-
-  for (let y = 0; y < MAP_H; y++) {
-    for (let x = 0; x < MAP_W; x++) {
-      const cell = document.createElement('div');
-      cell.className = 'cell ' + state.tiles[idx(x,y)];
-      cell.dataset.x = x;
-      cell.dataset.y = y;
-
-      // City
-      const city = state.cities.find(c => c.x === x && c.y === y);
-      if (city) {
-        const cityEl = document.createElement('div');
-        cityEl.className = 'city' + (city.isCapital ? ' capital' : '');
-        cell.appendChild(cityEl);
-      }
-
-      // Squad
-      const squad = state.squads.find(s => s.x === x && s.y === y);
-      if (squad) {
-        const squadEl = document.createElement('div');
-        squadEl.className = 'squad';
-        // show up to 10 little units
-        const count = Math.min(squad.units.length, 10);
-        for (let i = 0; i < count; i++) {
-          const u = document.createElement('div');
-          u.className = 'unit';
-          squadEl.appendChild(u);
-        }
-        // HP summary
-        const totalHp = squad.units.reduce((s, u) => s + u.hp, 0);
-        const maxHp = squad.units.length * UNIT_MAX_HP;
-        const hpEl = document.createElement('div');
-        hpEl.className = 'hp-bar';
-        hpEl.textContent = `${totalHp}/${maxHp}`;
-        cell.appendChild(hpEl);
-        cell.appendChild(squadEl);
-      }
-
-      // selection highlight
-      if (selected && selected.x === x && selected.y === y) {
-        cell.classList.add('selected');
-      }
-      if (mode === 'move' && selected && selected.type === 'squad') {
-        const dx = Math.abs(x - selected.x);
-        const dy = Math.abs(y - selected.y);
-        if ((dx + dy === 1) && isLand(x,y) && !hasSquad(x,y) && !hasCity(x,y) || (dx+dy===0)) {
-          // can move to adjacent empty land (or stay)
-          if (dx + dy === 1) cell.classList.add('movable');
-        }
-      }
-      if (mode === 'found' && selected && selected.type === 'squad') {
-        if (selected.x === x && selected.y === y && canFoundHere(x,y)) {
-          cell.classList.add('foundable');
-        }
-      }
-
-      cell.addEventListener('click', () => onCellClick(x, y));
-      mapEl.appendChild(cell);
-    }
-  }
-}
-
-function isLand(x, y) {
-  return state.tiles[idx(x,y)] !== 'sea';
-}
-function hasCity(x, y) {
-  return state.cities.some(c => c.x === x && c.y === y);
-}
-function hasSquad(x, y) {
-  return state.squads.some(s => s.x === x && s.y === y);
-}
-function getSquad(x, y) {
-  return state.squads.find(s => s.x === x && s.y === y);
-}
-function getCity(x, y) {
-  return state.cities.find(c => c.x === x && c.y === y);
-}
-function canFoundHere(x, y) {
-  return isLand(x,y) && !hasCity(x,y);
-}
-
-function updateUI() {
-  document.getElementById('turn-num').textContent = state.turn;
-  document.getElementById('res-coins').textContent = state.resources.coins;
-  document.getElementById('res-food').textContent = state.resources.food;
-  document.getElementById('res-metal').textContent = state.resources.metal;
-  document.getElementById('res-oil').textContent = state.resources.oil;
-
-  const recruitBtn = document.getElementById('btn-recruit');
-  const foundBtn = document.getElementById('btn-found');
-
-  // Recruit possible if selected a city (or squad on city) and have money
-  let canRecruit = false;
-  if (selected) {
-    const city = getCity(selected.x, selected.y);
-    if (city && state.resources.coins >= UNIT_COST) {
-      // check if squad already on city — if yes, can't stack more for simplicity
-      if (!hasSquad(selected.x, selected.y) || (selected.type === 'squad')) {
-        canRecruit = true;
-      }
-    }
-  }
-  // actually allow recruit from city even if empty
-  if (selected && getCity(selected.x, selected.y) && state.resources.coins >= UNIT_COST) {
-    canRecruit = true;
-  }
-  recruitBtn.disabled = !canRecruit;
-
-  // Found city: selected squad, on land without city, have resources, not moved? (allow after move or not — allow)
-  let canFound = false;
-  if (selected && selected.type === 'squad') {
-    const sq = state.squads.find(s => s.id === selected.squadId);
-    if (sq && canFoundHere(sq.x, sq.y) &&
-        state.resources.food >= CITY_COST_FOOD &&
-        state.resources.coins >= CITY_COST_COINS) {
-      canFound = true;
-    }
-  }
-  foundBtn.disabled = !canFound;
-
-  // Info text
-  const info = document.getElementById('info-panel');
-  if (!selected) {
-    info.innerHTML = 'Выберите клетку или отряд';
-  } else if (selected.type === 'cell') {
-    const biome = state.tiles[idx(selected.x, selected.y)];
-    const names = {sea:'Море', swamp:'Болото', desert:'Пустыня', mountain:'Горы', steppe:'Степь', forest:'Лес'};
-    let txt = `<strong>${names[biome] || biome}</strong> [${selected.x},${selected.y}]`;
-    const city = getCity(selected.x, selected.y);
-    if (city) txt += city.isCapital ? ' · Столица' : ' · Город';
-    info.innerHTML = txt;
-  } else if (selected.type === 'squad') {
-    const sq = state.squads.find(s => s.id === selected.squadId);
-    if (sq) {
-      const hp = sq.units.reduce((s,u)=>s+u.hp,0);
-      info.innerHTML = `Отряд крестьян (${sq.units.length} чел.) · HP ${hp} · ${sq.moved ? 'уже ходил' : 'может ходить'}`;
-    }
-  }
-}
-
-function fullRender() {
-  renderMap();
-  updateUI();
-}
-
-// ===================== ACTIONS =====================
-function onCellClick(x, y) {
-  if (mode === 'move' && selected && selected.type === 'squad') {
-    const sq = state.squads.find(s => s.id === selected.squadId);
-    if (!sq || sq.moved) { mode = 'select'; fullRender(); return; }
-    const dx = Math.abs(x - sq.x);
-    const dy = Math.abs(y - sq.y);
-    if (dx + dy === 1 && isLand(x,y) && !hasSquad(x,y)) {
-      // move
-      sq.x = x;
-      sq.y = y;
-      sq.moved = true;
-      selected = { type: 'squad', x, y, squadId: sq.id };
-      mode = 'select';
-      saveGame();
-      fullRender();
-      return;
-    }
-  }
-
-  // normal select
-  mode = 'select';
-  const squad = getSquad(x, y);
-  if (squad) {
-    selected = { type: 'squad', x, y, squadId: squad.id };
-  } else {
-    selected = { type: 'cell', x, y };
-  }
-  fullRender();
-}
-
-document.getElementById('btn-recruit').addEventListener('click', () => {
-  if (!selected) return;
-  const city = getCity(selected.x, selected.y);
-  if (!city || state.resources.coins < UNIT_COST) return;
-
-  // if already has squad on this cell — don't allow stacking for now
-  if (hasSquad(selected.x, selected.y)) {
-    setInfo('На клетке города уже стоит отряд');
-    return;
-  }
-
-  state.resources.coins -= UNIT_COST;
-  const newSquad = {
-    id: state.nextSquadId++,
-    x: city.x,
-    y: city.y,
-    units: Array.from({length: SQUAD_SIZE}, () => ({ hp: UNIT_MAX_HP })),
-    moved: true // just created, can't move same turn
-  };
-  state.squads.push(newSquad);
-  selected = { type: 'squad', x: city.x, y: city.y, squadId: newSquad.id };
-  saveGame();
-  fullRender();
+cv.addEventListener('click',e=>{
+ const r=cv.getBoundingClientRect();
+ clickCell(Math.floor((e.clientX-r.left)*W/r.width),Math.floor((e.clientY-r.top)*H/r.height));
 });
-
-document.getElementById('btn-found').addEventListener('click', () => {
-  if (!selected || selected.type !== 'squad') return;
-  const sq = state.squads.find(s => s.id === selected.squadId);
-  if (!sq) return;
-  if (!canFoundHere(sq.x, sq.y)) return;
-  if (state.resources.food < CITY_COST_FOOD || state.resources.coins < CITY_COST_COINS) return;
-
-  state.resources.food -= CITY_COST_FOOD;
-  state.resources.coins -= CITY_COST_COINS;
-
-  state.cities.push({
-    id: state.nextCityId++,
-    x: sq.x,
-    y: sq.y,
-    isCapital: false
-  });
-  // unit stays on the city
-  saveGame();
-  fullRender();
-});
-
-document.getElementById('btn-endturn').addEventListener('click', () => {
-  // Food consumption
-  const foodNeeded = state.cities.length * FOOD_PER_CITY;
-  state.resources.food -= foodNeeded;
-
-  // Reset moves
-  state.squads.forEach(s => s.moved = false);
-
-  state.turn++;
-  selected = null;
-  mode = 'select';
-
-  if (state.resources.food < 0) {
-    // soft warning, still allow play for now
-    setInfo(`⚠ Нехватка пищи! Города потребили ${foodNeeded}. Еда: ${state.resources.food}`);
-  }
-
-  saveGame();
-  fullRender();
-});
-
-function setInfo(txt) {
-  document.getElementById('info-panel').innerHTML = txt;
+$('pop').onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ const [a,v]=b.dataset.a.split(':');
+ if(a==='x'){popHide=true;pop();return}
+ if(a==='rec')recruit(v);else if(a==='bld')build(v);else if(a==='conq')conquer();
+};
+$('bend').onclick=()=>{
+ const own=S.cities.filter(q=>q.owner==='p').length;let food=-own*5,metal=0,oil=0;
+ for(const k in S.bld){const t=S.bld[k].t,x=k%W,y=Math.floor(k/W),n=ty=>adj8(x,y).filter(([u,v])=>bAt(u,v)===ty).length;
+  if(t==='farm')food+=2.5;else if(t==='granary')food+=2.5*n('farm');else if(t==='mine')metal+=10;else if(t==='smelter')metal+=10*n('mine');else if(t==='oil')oil+=2}
+ S.res.food+=food;S.res.metal+=metal;S.res.oil+=oil;
+ mine().filter(h=>h.type==='healer').forEach(h=>mine().forEach(s=>{
+  if(s!==h&&Math.abs(s.x-h.x)<=1&&Math.abs(s.y-h.y)<=1)s.units.forEach(u=>u.hp=u.mh)}));
+ mine().forEach(s=>{s.moved=false;s.atk=false});
+ S.turn++;sel=null;
+ msg='Доход: 🍖 '+(food>=0?'+':'')+fmt(food)+' · металл +'+metal+' · нефть +'+oil+(S.res.food<0?' · ⚠ Нехватка пищи!':'');
+ save();ui();
+};
+function showMenu(){$('menu').style.display='flex';$('game').style.display='none';$('fsel').style.display='none';$('bc').disabled=!hasSave()}
+function showGame(){$('menu').style.display='none';$('fsel').style.display='none';$('game').style.display='flex';buildTerrain();ui()}
+function showFsel(){
+ $('fc').innerHTML='';
+ FACS.forEach(f=>{const d=document.createElement('div');d.className='fc';
+  d.innerHTML='<canvas width="90" height="100"></canvas><h3 style="color:'+f.col+'">'+f.name+'</h3><p>'+f.desc+'</p>';
+  const g=d.firstChild.getContext('2d');g.scale(3,3);U[f.id](g,15,31);WP.peasant(g,15,31,f.col);
+  d.onclick=()=>{newGame(f.id);showGame()};$('fc').appendChild(d)});
+ $('fsel').style.display='flex';
 }
-
-// ===================== MENU =====================
-function showMenu() {
-  document.getElementById('menu').style.display = 'flex';
-  document.getElementById('game').style.display = 'none';
-  document.getElementById('btn-continue').disabled = !hasSave();
-}
-
-function showGame() {
-  document.getElementById('menu').style.display = 'none';
-  document.getElementById('game').style.display = 'block';
-  fullRender();
-}
-
-document.getElementById('btn-new').addEventListener('click', () => {
-  createNewGame();
-  showGame();
-});
-
-document.getElementById('btn-continue').addEventListener('click', () => {
-  if (loadGame()) showGame();
-});
-
-document.getElementById('btn-menu').addEventListener('click', () => {
-  saveGame();
-  showMenu();
-});
-
-// init
-showMenu();
+$('bn').onclick=showFsel;$('bback').onclick=showMenu;
+$('bc').onclick=()=>{if(load())showGame()};
+$('bmenu').onclick=()=>{save();showMenu()};
+IC.forEach((h,i)=>{$('i'+i).innerHTML=h});
+showMenu();requestAnimationFrame(frame);
 </script>
 </body>
 </html>
